@@ -654,6 +654,26 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   of a not-started contact; 0.48.2 saved none, kept 64, turned a called contact's 0 into its own height, left 0 alone
   with a contact at 0 or a contact not called, saved a redstone call as before, same values after a restart. Not
   tested with an assembled cabin. Log `[elevator target]`.
+- `schematics/TurnedPrints` (0.48.3, both sides; `create`; called first in `SavedPositions.placed`, the
+  `processBlockInfos` hook, where block states are still the saved ones: vanilla turns them later) and
+  `mixin/DrillPartTurnMixin` (`createoreexcavation`): Shane's ore excavator printed a quarter turn round (2026-11-29)
+  had a boiler in 9 pieces, a belt and the drill line reversed and 11 of the Drilling Machine's 17 blocks missing.
+  (1) Fluid tanks, creative tanks and item vaults: only the controller (lowest x/y/z corner) carries `Size`/`Height`/
+  `Length`/`Window`, and a turned group's saved controller cell is another corner. Groups are found from each cell's
+  saved `Controller` minus `LastKnownPos`, turned like the placement; the controller keys (and `TankContent`) move to
+  the new lowest corner, `Controller`/`LastKnownPos` become placed positions. (2) Rotation Speed Controller: its
+  shaft always gets the set value's sign about its own positive axis, whatever the cogwheel does; gearboxes, belts
+  and facing-based sources (creative motor) are consistent under a turn, pumps always push to their front. Where the
+  placement reverses a spin about the controller's saved axis (`reverses`: the positive axis lands on a negative
+  direction, inverted once more for a mirror) `ScrollValue` is negated. (3) Create Ore Excavation's `multiblock`,
+  `io_block` and `kinetic_input` had no `rotate`/`mirror`: `facing` (the neighbour a part hangs on) and `shaft` now
+  turn. Test (two Docker servers, Create + Create Ore Excavation, his schematic as a world template, `tick freeze`,
+  `place template ... counterclockwise_90`, `data get block`): 0.48.1 kept the old corner's size and the old
+  world's positions, all set values, and lost 16 of 18 drill cells after 3 placements (a single `/place` drops parts
+  whose parent comes later in the list; the Schematicannon places without shape updates); 0.48.3 had size on the new
+  lowest corner of both tanks, -240 / -256 / 256, and all 18 cells with the input's shaft turned. Not tested: a real
+  Schematicannon print, mirrors, item vaults. Live repair of a broken print: memory `haven-console-channel`. Log
+  `[turned prints]`.
 - `carryon/CarrySlot` + `mixin/CarrySlotMixin` (0.45.0, client; `carryon`; redirect of the `Inventory.selected` write in
   `ClientboundSyncCarryDataPacket.handle`): Carry On sets the hotbar selection from its carry data on every sync, and
   syncs on every dimension change: after a portal the selection jumped to slot 0 (Shane, 2026-11-26). The write is kept

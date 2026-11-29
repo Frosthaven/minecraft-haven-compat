@@ -51,6 +51,7 @@ public final class SavedPositions {
 
     /** {@code infos}: the placed blocks (world positions, copied data) of a template placed at {@code offset}. */
     public static void placed(List<StructureTemplate.StructureBlockInfo> infos, BlockPos offset, StructurePlaceSettings settings) {
+        TurnedPrints.placed(infos, settings);
         for (StructureTemplate.StructureBlockInfo info : infos) {
             CompoundTag nbt = info.nbt();
             BlockData data = nbt == null ? null : SchematicCopy.of(nbt);

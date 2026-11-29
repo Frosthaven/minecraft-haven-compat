@@ -16,6 +16,7 @@
     "StructurePlaceMixin",
     "PipezPipeTurnMixin",
     "MagnetCoilTurnMixin",
+    "DrillPartTurnMixin",
     "RsDirectionTurnMixin",
     "ContraptionSpawnPositionMixin",
     "ContraptionMenuMixin",
