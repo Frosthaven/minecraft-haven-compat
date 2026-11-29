@@ -22,6 +22,7 @@
     "ContraptionAgingMixin",
     "CarriageCopyMixin",
     "ContraptionAxisMixin",
+    "ElevatorTargetMixin",
     "RiderSpawnPositionMixin",
     "ElephantPhysicsMixin",
     "BackpackNameMixin",

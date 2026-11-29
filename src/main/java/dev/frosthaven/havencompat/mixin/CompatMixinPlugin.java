@@ -95,6 +95,7 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
             Map.entry("ContraptionAgingMixin", List.of("create")),
             Map.entry("CarriageCopyMixin", List.of("create")),
             Map.entry("ContraptionAxisMixin", List.of("create")),
+            Map.entry("ElevatorTargetMixin", List.of("create")),
             Map.entry("RiderSpawnPositionMixin", List.of("create")),
             Map.entry("CarriageSnapMixin", List.of("create")),
             Map.entry("CarriedRidersMixin", List.of("create", "immersive_portals_core")),

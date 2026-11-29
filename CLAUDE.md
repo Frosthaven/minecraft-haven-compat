@@ -640,6 +640,20 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   player in another level. Test (traintest copy at `~/.cache/traintest-elev`, `run_pair.py --elevator --wipe`: Tester2's
   game empties its lists at the bottom): 0.48.1 asked 0.7 s later and had both floors before the next 1 s sample
   (elev-wipe-fix2); 0.48.0 stayed at 0 floors for the rest of the run (elev-wipe-control2).
+- `mixin/ElevatorTargetMixin` (0.48.2, server; `create`; RETURN of `ElevatorContactBlockEntity.write` and `initialize`;
+  it must be in `CompatMixinPlugin`'s map or it does not apply): Create 6.0.10 keeps an elevator's called floor only in
+  its contacts' `ColumnTarget`. A contact saved before its first tick (a loaded chunk that does not tick: the ring two
+  chunks out from a forceload or at the edge of a player's range) has no column and writes no target; a started contact
+  whose column has no target writes the unset value 0; the next load reads that 0 as a call. The cabin drives to height
+  0 and the contact it left keeps `calling=true`, so its button is ignored (Shane's elevator at -665, 1660, floors 64
+  and -59, parked at y 2, 2026-11-29; repaired live with `data modify ... ColumnTarget` and `setblock calling=true`).
+  Now: a contact that has not started writes the target it loaded, a column with no target writes none, and at start a
+  column targeting 0 with no contact at 0 goes back to this contact when its state is `calling`. `@At("TAIL")` misses
+  the not-started case (Create returns early there). Test (2026-11-29, two Docker servers with Create and haven-compat
+  only, contacts by `setblock`, `data get block`): 0.48.1 saved 0 for a column with no target and dropped the target
+  of a not-started contact; 0.48.2 saved none, kept 64, turned a called contact's 0 into its own height, left 0 alone
+  with a contact at 0 or a contact not called, saved a redstone call as before, same values after a restart. Not
+  tested with an assembled cabin. Log `[elevator target]`.
 - `carryon/CarrySlot` + `mixin/CarrySlotMixin` (0.45.0, client; `carryon`; redirect of the `Inventory.selected` write in
   `ClientboundSyncCarryDataPacket.handle`): Carry On sets the hotbar selection from its carry data on every sync, and
   syncs on every dimension change: after a portal the selection jumped to slot 0 (Shane, 2026-11-26). The write is kept
