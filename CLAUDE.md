@@ -884,6 +884,13 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
     DUPE TEST): a Sophisticated chest and a backpack menu close at a crossing on 0.47.1 and 0.48.0; a station-style unload
     with the chest open (Contraption.getStorage().getAllItems(), as a PSI) empties the screen, a real shift-click takes
     nothing. Shane's case (items taken from a chest a station had emptied) is still not reproduced. `[contraptions] ... closed`.
+  - `contraptions/ScreensAtCrossings` (client, 0.48.4; `ClientTickEvent.Post`, no mod needed): a container screen other than
+    the player's inventory closes when the player's level changes (`LocalPlayer.closeContainer`, which also tells the
+    server). Vanilla drops screens with the respawn; Immersive Portals keeps the player (seamless teleport, train riders
+    too). Shane's copper Sophisticated chest on the Courier Line stayed open through 12 crossings on 0.48.1
+    (2026-11-29) while the server logged no `StorageMenus` close: the menu was gone on the server, the screen was the
+    game's alone. NOT tested in a game yet: before a release run the traintest `--courier` ride with a chest screen
+    open in the watcher's game and check `[screens at crossings]` in its log and a screenshot after the crossing.
   - `contraptions/CarriageCopies` + `mixin/CarriageCopyMixin` (server, 0.48.0): right before Create builds a carriage's
     entity in another level (`Carriage.manageEntities` -> `createEntity`), the live carriage is saved into the carriage's
     snapshot (`serialize`, as Create's world save does). Before, the copy came from the last save: block changes since

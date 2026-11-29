@@ -56,6 +56,7 @@ public final class HavenCompat {
     public static final String ID = "haven_compat";
 
     public HavenCompat(IEventBus modBus, ModContainer container) {
+        dev.frosthaven.havencompat.contraptions.ScreensAtCrossings.register();   /* an open container screen closes when the player changes level (Immersive Portals keeps the player) */
         if (net.neoforged.fml.ModList.get().isLoaded("create")) {
             dev.frosthaven.havencompat.bleach.BleachClient.register(modBus);
             dev.frosthaven.havencompat.contraptions.ElevatorFloorsClient.register();  /* a cabin here with no floors asks for them ("No Floors" after a portal) */
