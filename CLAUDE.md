@@ -674,6 +674,17 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   lowest corner of both tanks, -240 / -256 / 256, and all 18 cells with the input's shaft turned. Not tested: a real
   Schematicannon print, mirrors, item vaults. Live repair of a broken print: memory `haven-console-channel`. Log
   `[turned prints]`.
+  Second test, the same day, on the live machine's own data (region file -> structure file, written to two Docker
+  servers with the machine's mods through Haven Link's bulk route, saved in memory by a powered SAVE structure block,
+  `place template ... 180`): that found two more faults of placements that keep block data (structure blocks,
+  `/place`; the Schematicannon drops this data itself): (4) `create:powered_shaft` keeps `EnginePos`, the offset to
+  its engine, unturned, so the shaft refuses its engine and the whole engine network stands still; (5) every rotating
+  part keeps `Speed`, `Source` and `Network` of the machine it was saved from: with (2) applied, Create broke a shaft
+  and a large cogwheel as a speed conflict. Now the offset turns and every placed rotating part starts from rest
+  (`atRest`). Result: a running copy of the machine, placed turned 180 with no repair, had all 94 rotating parts
+  turning 3 s later, set values 240 / -256 / 256, both belts travelling the turned way, three tank groups with their
+  contents; `/place` still drops machine parts whose parent comes later in its list (the 6 it kept had the turned
+  states). 0.48.1 with the same steps: engine network dead, 17 drill parts gone, controllers against the rest.
 - `carryon/CarrySlot` + `mixin/CarrySlotMixin` (0.45.0, client; `carryon`; redirect of the `Inventory.selected` write in
   `ClientboundSyncCarryDataPacket.handle`): Carry On sets the hotbar selection from its carry data on every sync, and
   syncs on every dimension change: after a portal the selection jumped to slot 0 (Shane, 2026-11-26). The write is kept
