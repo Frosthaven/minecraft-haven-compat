@@ -51,6 +51,7 @@
     "ZeroMoveCollideMixin"
   ],
   "client": [
+    "OreVeinOverlayMixin",
     "CarriageSnapMixin",
     "SeatTurnMixin",
     "RailsPhantomSpriteMixin",

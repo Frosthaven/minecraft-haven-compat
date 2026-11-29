@@ -654,6 +654,13 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   of a not-started contact; 0.48.2 saved none, kept 64, turned a called contact's 0 into its own height, left 0 alone
   with a contact at 0 or a contact not called, saved a redstone call as before, same values after a restart. Not
   tested with an assembled cabin. Log `[elevator target]`.
+- `mixin/OreVeinOverlayMixin` (0.48.5, client; `createoreexcavation` + `journeymap`; HEAD of `OreVeinsOverlay.onMappingStopped`,
+  RETURN of `toggleOverlay`): Create Ore Excavation 1.6.8's JourneyMap plugin clears its lists when mapping stops (every
+  level change, so every portal crossing) without removing the drawn overlays, then draws a new set; its toggle
+  removes only the listed set, so yellow (Vein Atlas) and grey (vein finder) boxes of earlier sets stayed with the
+  toggle off (Shane, 2026-11-29). `IClientAPI.removeAll("createoreexcavation")` at both points. NOT tested in a game
+  yet: with a Vein Atlas in the inventory, cross a portal and back twice, switch the toggle off on the full map: no
+  box may stay. Log `[vein overlay]`.
 - `schematics/TurnedPrints` (0.48.3, both sides; `create`; called first in `SavedPositions.placed`, the
   `processBlockInfos` hook, where block states are still the saved ones: vanilla turns them later) and
   `mixin/DrillPartTurnMixin` (`createoreexcavation`): Shane's ore excavator printed a quarter turn round (2026-11-29)

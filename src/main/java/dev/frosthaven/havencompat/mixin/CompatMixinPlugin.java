@@ -63,6 +63,7 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
             Map.entry("PipezPipeTurnMixin", List.of("pipez", "create")),
             Map.entry("MagnetCoilTurnMixin", List.of("simplemagnets", "create")),
             Map.entry("DrillPartTurnMixin", List.of("createoreexcavation")),
+            Map.entry("OreVeinOverlayMixin", List.of("createoreexcavation", "journeymap")),
             Map.entry("RsDirectionTurnMixin", List.of("refinedstorage", "create")),
             Map.entry("TrashSlotVisibleMixin", List.of("trashslot")),
             Map.entry("TrashSlotToggleMixin", List.of("trashslot")),
