@@ -631,6 +631,15 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   `--elevator`, Tester2 sent 1000 blocks away and back at the bottom: 0.44.0 came back with 0 floors and the cabin then
   left without Tester2 (elevator-floors-control-2, elevator-watch-1); 0.45.0 sent the 2 floors at once and Tester2 rode
   up (elevator-watch-fix). Log `[elevator floors]`.
+- `contraptions/ElevatorFloorsClient` (0.48.1, client; `create`): an elevator cabin within 64 blocks, in the player's
+  own level, with no floor list asks the server for it (Create's `ElevatorFloorListPacket.RequestFloorList`, answered
+  from the player's level), at most 3 times per cabin 10 s apart, afresh after a level change. The 0.45.0 send missed a
+  cabin first seen through an Immersive Portals view: the server sent the list as Shane's train crossed into the Nether
+  (2026-11-28 19:09:36), Create's handler looked the cabin up in the player's own level and dropped it, and the cabin
+  stayed tracked through the base portal, so nothing sent it again ("No Floors" at 19:16). `ElevatorFloors` now skips a
+  player in another level. Test (traintest copy at `~/.cache/traintest-elev`, `run_pair.py --elevator --wipe`: Tester2's
+  game empties its lists at the bottom): 0.48.1 asked 0.7 s later and had both floors before the next 1 s sample
+  (elev-wipe-fix2); 0.48.0 stayed at 0 floors for the rest of the run (elev-wipe-control2).
 - `carryon/CarrySlot` + `mixin/CarrySlotMixin` (0.45.0, client; `carryon`; redirect of the `Inventory.selected` write in
   `ClientboundSyncCarryDataPacket.handle`): Carry On sets the hotbar selection from its carry data on every sync, and
   syncs on every dimension change: after a portal the selection jumped to slot 0 (Shane, 2026-11-26). The write is kept

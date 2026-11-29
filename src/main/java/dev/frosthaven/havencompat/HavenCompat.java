@@ -58,6 +58,7 @@ public final class HavenCompat {
     public HavenCompat(IEventBus modBus, ModContainer container) {
         if (net.neoforged.fml.ModList.get().isLoaded("create")) {
             dev.frosthaven.havencompat.bleach.BleachClient.register(modBus);
+            dev.frosthaven.havencompat.contraptions.ElevatorFloorsClient.register();  /* a cabin here with no floors asks for them ("No Floors" after a portal) */
         }
         if (net.neoforged.fml.ModList.get().isLoaded("create") && net.neoforged.fml.ModList.get().isLoaded("createoxidized")) {
             dev.frosthaven.havencompat.oxidation.AgedParts.init();   // aged moving parts of the extra copper blocks
