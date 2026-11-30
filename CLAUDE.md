@@ -419,6 +419,17 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   names the layer it happened after). Test (hidden client, `just smoke --serve`, throwaway mixin leaving a pushed and
   translated pose after `MiniMap.drawMap`): without the guard the chat log and input drew on the minimap (her screenshot);
   with it at the bottom left, no crash.
+- `schematics/FarmTiers` (both sides; `create` + `easy_mob_farm`, 0.48.7): an Easy Mob Farm farm keeps its tier in the
+  block state `tier_level`, but `MobFarmBlock.setPlacedBy` sets it again from the placing stack's
+  `easy_mob_farm:mob_farm_data`, and a Schematicannon hands it a plain farm item: a tier 2 farm printed as the lowest
+  tier (2026-11-30). Every farm block (11) gets a `SchematicRequirementRegistries.BLOCKS` entry: a farm item of the saved
+  tier (same item and same tier data; an item with no tier data counts as the lowest), built through the component's
+  codec (`tierLevel: "tier_2"`, custom model data 2), no Easy Mob Farm class linked. Create passes that stack to
+  `setPlacedBy`, so the mod sets block and block entity itself. Test (`just smoke --serve` with this jar, a 5x8x6 farm
+  schematic with a `tier_level=2` Animal Plains Farm, cannons set up by commands): creative crate: farm at tier 2,
+  block entity `TierLevel` 2; chest with only a `tier_0` farm item: not printed, item kept; chest with a `tier_2` item:
+  printed at tier 2, item used. A command-placed cannon without a creative crate starts `PAUSED`: `data merge` its
+  `State` to `RUNNING`. After an Easy Mob Farm update check the `[schematics]` line (11 types) and one print.
 - `schematics/PartPrints` (both sides; `create`): Create's Schematicannon skips a block whose item is AIR. Create Ore
   Excavation's `multiblock`, `io_block` and `kinetic_input` (placed by the Drilling Machine's or Fluid Extractor's item)
   print for `ItemRequirement.NONE` (the core block still costs its item; a part printed alone falls away, it only stands

@@ -43,6 +43,7 @@ public final class SchematicFixes {
             run("trashcans", () -> SchematicCopy.registerNamespace(new TrashCansData(), "trashcans"), "Trash Cans filters");
             run("create", PartPrints::register, "blocks with no item of their own: Create Ore Excavation machine parts (free) and steam engine shafts (as shafts)");
             run("simplemagnets", () -> SchematicCopy.registerNamespace(new MagnetCoilData(), "simplemagnets"), "Simple Magnets coil range and filter");
+            run("easy_mob_farm", FarmTiers::register, "Easy Mob Farm farms at their saved tier, for a farm item of that tier");
         }));
     }
 
