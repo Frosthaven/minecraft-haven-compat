@@ -119,6 +119,8 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
             Map.entry("ServerEntityGroundMixin", List.of("create")),
             Map.entry("CannonPrintStarterMixin", List.of("create")),
             Map.entry("CannonDeployerOwnerMixin", List.of("create")),
+            Map.entry("CannonPartRestoreMixin", List.of("create")),
+            Map.entry("SchematicPrinterAccessor", List.of("create")),
             Map.entry("SchematicPlacerMixin", List.of("create")),
             Map.entry("ArsTreeCutMixin", List.of("create", "ars_nouveau")),
             Map.entry("SettingsStacksSyncMixin", List.of("sophisticatedcore")),

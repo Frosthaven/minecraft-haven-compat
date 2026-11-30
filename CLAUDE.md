@@ -425,6 +425,12 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   when the block it faces is a machine part); `create:powered_shaft` prints for a shaft. Test (2026-11-22, `just smoke
   --serve` with this jar, a Schematicannon set up by commands with a 10x8x14 drill and steam engine schematic, skip missing
   on): the core and all 17 parts printed, all 9 engine shafts printed and stood as powered shafts.
+  0.48.6 (`mixin/CannonPartRestoreMixin`, `SchematicPrinterAccessor`, `PartPrints.restore`): the cannon's blocks land in
+  flight-time order, and a part that gets a shape update before the part it faces has landed falls away and takes its
+  layer with it (2026-11-29: the same schematic turned 180 lost the 9 lower parts, which face up). The cannon lists the
+  schematic's parts when the print ends and, after its last block has landed, places those whose cell is air and whose
+  core stands, without shape updates. Test (`just smoke --serve` with this jar, the schematic turned 180, creative
+  crate, replace mode 3): `[part prints] ... put back 9 of 17`, all 18 cells present.
 - `megatorch/` (both sides; `torchmaster`, the map half also `journeymap`): Mega Torch areas on JourneyMap's fullscreen
   map. Server (`MegatorchAreas`): every 40 ticks each dimension with players reads Torchmaster's torch list once
   (`TorchmasterLights`: the private `lights` map of `FilteredLightManager`, by reflection; its public `getEntries()`
