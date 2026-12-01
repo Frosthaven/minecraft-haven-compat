@@ -58,6 +58,7 @@ public final class HavenCompat {
     public HavenCompat(IEventBus modBus, ModContainer container) {
         dev.frosthaven.havencompat.contraptions.ScreensAtCrossings.register();   /* an open container screen closes when the player changes level (Immersive Portals keeps the player) */
         if (net.neoforged.fml.ModList.get().isLoaded("create")) {
+            dev.frosthaven.havencompat.contraptions.SeatMaps.register();   /* a Create seat list for a carriage in another level (a portal) is used, not dropped */
             dev.frosthaven.havencompat.bleach.BleachClient.register(modBus);
             dev.frosthaven.havencompat.contraptions.ElevatorFloorsClient.register();  /* a cabin here with no floors asks for them ("No Floors" after a portal) */
         }

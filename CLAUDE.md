@@ -881,13 +881,14 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   train arrive at a station, and for a player riding it from the Nether, until someone sat on that carriage). Three parts,
   each seen on the traintest rig (`run_pair.py --courier --conductor --drekkicond`, the watcher at the coal drill):
   - `mixin/CarriageSnapMixin` (client list; `CarriageSyncData.apply` HEAD, `ContraptionSpawn.snap`): a carriage entity new in
-    this game (first 20 ticks) takes its synced place at once. Create's client slides a carriage from where it last had its
-    wheels; a carriage that left the overworld at one portal and came back at another stayed at the first portal (454
-    blocks off) with its riders. `[contraptions] train carriages new in this game take their synced place at once`.
-  - `contraptions/RiderResend` (server): a non-player rider seated on a contraption in that contraption's first 5 seconds
-    (riders put back out of a portal or into loaded ground) is taken off the chunk map and added back 2 s later, so every
-    game gets it seated; a watcher's game had dropped the driver while its seat was still in the portal. Players never
-    (removing one from the chunk map drops it from player tracking). `[contraptions] ... sent again to every player`.
+    this game takes its synced place ONCE (0.49.0; before: at every sync packet of its first 20 ticks), and only when this
+    game has no end wheel of the carriage in the entity's level yet, or the wheels are more than 24 blocks of track from
+    the synced place. Create's client slides a carriage from where it last had its wheels; a carriage that left the
+    overworld at one portal and came back at another stayed at the first portal (454 blocks off) with its riders.
+    `[contraptions] train carriages new in this game take their synced place at once`.
+  - The 2-second resend (`contraptions/RiderResend`, 0.46.0 to 0.48.x) is GONE in 0.49.0: it took every mob rider of a
+    new carriage off the chunk map and added it back 2 s after each crossing. It hid three real faults, each fixed at its
+    cause in 0.49.0 (next entry); do not bring it back.
   - `mixin/RiderSpawnPositionMixin` (server, `ServerEntity.sendPairingData`, `ContraptionSpawn.rider`): a contraption
     rider's spawn packet carries its position now (vanilla: the last one sent, never sent for a seated rider; a player rider
     was 1841 blocks off). `[contraptions] ... sent at its seat`.
@@ -923,6 +924,43 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   - `mixin/ContraptionAxisMixin` (server, 0.48.0): Create 6.0.10's `ContinuousOBBCollider.collideMany` reads an unset
     separation axis (two boxes with coinciding centres) and crashes the server tick ("mf.axis is null"; the rig crashed
     once, 2026-11-28; Create issues 10278, 10344). An unset axis reads as zero: no push that tick. `[contraption collision]`.
+- Train rides through portals (0.49.0, `create` + `immersive_portals_core`; Shane, 2026-12-01: the drekki driver left in the
+  air at a portal until "we seat ourselves or after x time", "lots of screen freezes when entering a portal with a train",
+  "the train position ... getting hard set for multiple seconds"). Found and proved with the traintest rig's passenger ride
+  on a copy of the live world (probe `CourierRide`, `run.py --ride N --foot .. --latency 40,25`; a rider beside the driver of
+  the L&S Courier Line, and `--watch` for a bystander at the coal drill). Live build against 0.49.0, 27 ride crossings each:
+  riders hung behind their carriage 56 times (longest 36 s) -> 0; view stops per crossing 3.9 -> 0.8 (the one left is
+  `PortalEye`'s hold while the server's rider teleport is on its way: one network delay); frames with the camera hundreds of
+  blocks away at most crossings -> 0; a bystander saw the driver's seat empty about 2 s on 3 of 3 passes -> never.
+  Six causes, each with its own log line:
+  - `contraptions/SeatMaps` + `mixin/SeatMapsMixin` (client; Create's `ContraptionSeatMappingPacket.handle` HEAD): Create
+    looks for the contraption of a seat list only in the player's level and drops the list otherwise. A far-side carriage
+    copy gets its mob riders while the player is still on the near side: no list, so the rider "rides" with no seat and is
+    never moved (the hung riders). The list goes to the contraption in any client level (Immersive Portals'
+    `ClientWorldLoader.getClientWorlds`), or waits 10 s for it. The same class seats a mob that a watched list names and
+    that is in the level without its vehicle (vanilla skipped it: its rider list came first). `[seat lists]`.
+  - `contraptions/RiderPlace.place` + `mixin/RiderPlaceMixin` (client; `ClientLevel.tickPassenger` HEAD): a contraption
+    rider more than 3 blocks from its seat is put on it by the carriage's own tick. A mob rider can spawn in a game at the
+    place it was saved at (the other dimension's numbers, unloaded ground): the game never ticks it, so it never moved
+    to its seat ("the driver vanished for about 2 s"). `[rider place] ... put on its seat`.
+  - `RiderPlace.skipDismountMove` + `mixin/DismountPlaceMixin` (client; Create's
+    `ContraptionHandler.entitiesWhoJustDismountedGetSentToTheRightLocation` HEAD): Create moves a player who left a seat to
+    that seat's last place one tick later; after a crossing that place is in the old dimension's numbers (camera about
+    1,500 blocks away for 2 to 4 frames). A place more than 32 blocks off is dropped. `[rider place] Create's place ...`.
+  - `ContraptionSpawn.snap` (see the 0.46.0 entry): once, not for 20 ticks. Each sync packet set the wheels back to the
+    server's place, one network delay old: the view stopped and jumped 2 to 7 times in the second after every crossing.
+  - `ContraptionSpawn.keepPlace` + `mixin/CarriagePlaceMixin` (client; `Carriage$DimensionalCarriageEntity.alignEntity`
+    HEAD): Create keeps a carriage's place per level and moves it only while an end wheel is in that level. Immersive
+    Portals lines a new copy up in its second tick (`ip_alignNewCopy` -> `alignEntity`), after the sync put the wheels
+    across and before Create moved the stored place: the copy sat at the place of its last visit (597 blocks off, with the
+    player on it). For a copy younger than 20 ticks the place is worked out again from the wheels first; with no wheel in
+    the level the entity is left where it is. Found with a throwaway `Entity.setPosRaw` stack log (not in the mod).
+  - `portals/PortalEye.hold`: holds only while the carriage and the player are in the same level. The frame after the
+    crossing the player still counted as riding the copy it left, and the camera was put at that portal's plane in the
+    other dimension's numbers (one frame, 2 of 12 crossings).
+  Known and left: a wild mob that touches a seat can count as riding on the client only (Create's client seating; a magma
+  cube hung 7 s behind a carriage, live build too). A train that stops with a carriage halfway through a portal has the
+  seats behind the plane in the other level until it moves on.
 - `contraptions/ContraptionSpawn` + `mixin/ContraptionSpawnPositionMixin` (server, `mixins` list; `create`): `@Pseudo`, the mixin
   extends `Entity` and adds `getAddEntityPacket(ServerEntity)` to Create's `CarriageContraptionEntity` and
   `ControlledContraptionEntity` (siblings; neither they nor `AbstractContraptionEntity` override it): a `ClientboundAddEntityPacket` with the entity's own position, not

@@ -34,6 +34,10 @@ public final class PortalEye {
         if (broken || detached || viewer == null || viewer != Minecraft.getInstance().player || Boolean.getBoolean("haven_compat.noPortalEye")) return null;
         Entity vehicle = viewer.getVehicle();
         if (vehicle == null) return null;
+        /* the frame after the crossing the player can still count as riding the carriage copy it left, which is in the
+           other level: its portal plane is in that level's numbers, and holding the camera there drew one frame of the
+           new level from about 1,900 blocks away (traintest rig ride-dbg-3, 2 of 12 crossings) */
+        if (vehicle.level() != viewer.level() || viewer.level() != Minecraft.getInstance().level) { held = 0; return null; }
         try {
             if (carriage == null) {
                 carriage = Class.forName("com.simibubi.create.content.trains.entity.CarriageContraptionEntity");

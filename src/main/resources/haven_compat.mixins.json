@@ -55,6 +55,10 @@
   "client": [
     "OreVeinOverlayMixin",
     "CarriageSnapMixin",
+    "SeatMapsMixin",
+    "CarriagePlaceMixin",
+    "RiderPlaceMixin",
+    "DismountPlaceMixin",
     "SeatTurnMixin",
     "RailsPhantomSpriteMixin",
     "VeilIrisBindMixin",

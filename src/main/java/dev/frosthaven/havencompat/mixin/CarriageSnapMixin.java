@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class CarriageSnapMixin {
     @Inject(method = "apply", at = @At("HEAD"))
     private void havenCompat$snap(CarriageContraptionEntity entity, Carriage carriage, CallbackInfo ci) {
-        ContraptionSpawn.snap(entity, carriage);
+        ContraptionSpawn.snap((CarriageSyncData) (Object) this, entity, carriage);
     }
 }
