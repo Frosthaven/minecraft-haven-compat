@@ -101,6 +101,8 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
             Map.entry("RiderSpawnPositionMixin", List.of("create")),
             Map.entry("CarriageSnapMixin", List.of("create")),
             Map.entry("SeatMapsMixin", List.of("create")),
+            Map.entry("DecoContainerAxisMixin", List.of("createdeco")),
+            Map.entry("CarriedStorageLookMixin", List.of("create")),
             Map.entry("CarriagePlaceMixin", List.of("create")),
             Map.entry("RiderPlaceMixin", List.of("create")),
             Map.entry("DismountPlaceMixin", List.of("create")),

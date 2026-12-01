@@ -50,12 +50,14 @@
     "SeatsAtPortalsMixin",
     "PortalWallRidersMixin",
     "CarrySlotMixin",
-    "ZeroMoveCollideMixin"
+    "ZeroMoveCollideMixin",
+    "DecoContainerAxisMixin"
   ],
   "client": [
     "OreVeinOverlayMixin",
     "CarriageSnapMixin",
     "SeatMapsMixin",
+    "CarriedStorageLookMixin",
     "CarriagePlaceMixin",
     "RiderPlaceMixin",
     "DismountPlaceMixin",

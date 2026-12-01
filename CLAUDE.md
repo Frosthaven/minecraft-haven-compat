@@ -1165,6 +1165,22 @@ Jade notch: no Mac here; `-Dhaven_compat.assumeMac=true` in the test instance's 
 `config/haven-pack-defaults.json`: the log gets `[jade notch] macOS: Jade overlay Y 1.0 -> 0.94 (camera notch)` and
 `config/jade/jade.json` carries `overlayPosY: 0.94`; a second launch logs "left alone" (already there); set 0.8 by hand and
 it stays (checked 2026-10-18, 0.4.0). The real notch check is a Mac player's: box visible below the notch in full screen.
+- Carried tank contents on a new copy (0.49.1, `create`, client; `contraptions/CarriedStorageLook`, `CarriedStorageLookMixin`;
+  Shane, 2026-12-01: a train's tank showed full again after every portal until the next transfer). Create applies synced
+  storage to a contraption copy's block entities while it reads the copy, but builds them with the first draw from the
+  tag saved at assembly, so nothing was applied. Now applied when the block entities are built (and rebuilt), tank level
+  set at once. Steam 'n' Rails' fuel tank has its own deferral (`MountedFuelTankSyncDeferral`); its `afterSync` calls
+  `getOrCreateClientContraptionLazy` itself (the mixin's flag is set before `show`, so no loop). Test: traintest rig
+  `run.py <label> --free --ride 4 --tanks --latency 40,25` (probe `TankLook` + `TankLookClient`): first drawn state after
+  each crossing, 0.49.0: 6 of 6 drew 64000 mB against 16592 / 8296 / 8004 held; 0.49.1: 5 of 5 drew the held amount.
+- Create Deco shipping container along z (0.49.1, `createdeco`, both sides; `DecoContainerAxisMixin`; Shane, 2026-12-01: a
+  2x2x4 copper store stopped at 160 of 320 slots and the rest went to the overflow trash can). Create Deco 2.1.3's
+  `ShippingContainerBlock$Entity.initCapability` reads the axis with Create's `ItemVaultBlock.getVaultBlockAxis` (null for
+  any block but Create's vault), so the block list always ran along x: a z container exposed half its blocks plus 1-slot
+  dummies beside it (items put in a dummy are lost). The redirect reads the block's own axis. Blocks keep their own
+  inventories, so an existing container is whole again at the next start. Test: rig `run.py <label> --free --containers`
+  (probe `ContainerFill`: Item Vault, two Create Deco colours, Vibrant Vaults, along x and z): 0.49.0 both Create Deco
+  z stores took 168 of 320 stacks; 0.49.1 all eight took 320. After a Create Deco update: check the redirect still applies.
 
 ## Release
 
