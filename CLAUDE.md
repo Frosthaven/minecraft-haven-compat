@@ -377,6 +377,21 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   (`Inventory:[{Slot:0b,...}]`, `Mode:"USE"`, shaft on the side) waxed with honeycomb, took wax off and scraped with
   an axe, and upgraded a single and a double Copper Chest with items kept; Jade read "Waxed Exposed Copper Copper
   Chest". A person's own clicks and the item in an inventory were not tested.
+  0.49.0, on a contraption (Shane, 2026-12-01; his courier train carries a double diamond Copper Chest):
+  `copperchest/MountedCopperLook` + `oxidation/ContraptionAging.chestTick`. A carried chest gets no random ticks and is no
+  block entity; its look is the wood type component of the storage item in Sophisticated Storage Create Integration's
+  `MountedSophisticatedStorage` (written back into the chest when the contraption is taken apart), plus `woodType` in
+  `Contraption.updateTags` (sent with a new copy) and in the block's tag when it has one. The aging pass reads the stage
+  from the mounted storage, ages by Mojang's rule (same-stage copper and chests within 4 blocks slow it, as placed),
+  sets all three and pushes the storage to players as the paintbrush does (`updateClientBlockRenderAfterNextSync`,
+  `sendStorageUpdatePayload`); both halves of a double chest change together. Reflection only. Test (traintest rig, probe
+  `ChestAging`, `run.py --ride 200 --chestaging`, randomTickSpeed 3000): every chest block of Sophisticated Storage from
+  the registry (chest, copper, iron, gold, diamond, netherite), unwaxed and waxed. Placed: 12 of 12 pass on every build.
+  On the train, each mounted by `MountedItemStorageType.mount` and put into the carriage's storage: before, 0 of 6
+  unwaxed aged in 150 s and the train's own double chest stayed new; after, 6 of 6 aged, the 6 waxed stayed, the double
+  chest went to oxidized on both halves in one pass, and the chest block entity the game draws on the carriage read
+  oxidized too. Not tested: taking the train apart afterwards (the look comes from the same storage item, by
+  Sophisticated's own `unmount`).
   0.32.1: recipes (`data/haven_compat/recipe/haven_*_chest_from_copper_chest.json`, shapeless Backports chest + lever ->
   `sophisticatedstorage:chest` with the `sophisticatedstorage:wood_type` component; Sophisticated Storage's
   `storage_tier_upgrade` recipes copy the components, so tiers need none) and `mixin/CopperLookTabMixin` (TAIL of

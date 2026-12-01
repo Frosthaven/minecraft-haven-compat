@@ -24,7 +24,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * {@link #INTERVAL} ticks each contraption gives each of its copper blocks the random ticks it missed (the world's
  * randomTickSpeed rate, at most 20 intervals' worth) and ages them by the world's own rule: Create: Oxidation's for blocks with its stage and wax
  * properties (its blocks and the ones haven-compat adds to it, MoreOxidation), vanilla's for WeatheringCopper. Neighbours
- * are the contraption's own blocks. Waxed blocks stay. All of one contraption's changes go out at once, so its model is
+ * are the contraption's own blocks. Waxed blocks stay. A Sophisticated Storage chest with the copper look ages by Mojang's
+ * rule, as a placed one does (0.49.0; its stage is kept in the chest: copperchest/MountedCopperLook). All of one contraption's changes go out at once, so its model is
  * rebuilt at most once per interval (Create rebuilds the whole contraption on a block change). A carriage in two levels at
  * once ages in one copy and the change goes to both; the copy Create builds at a portal starts from the live carriage
  * (contraptions/CarriageCopies). Logs "[contraption aging]".
@@ -80,7 +81,8 @@ public final class ContraptionAging {
             BlockState s = en.getValue().state();
             if (stage(s) >= 0) { now.put(en.getKey(), s); if (canAge(s)) copper.add(en.getKey()); }
         }
-        if (copper.isEmpty()) return;
+        Map<BlockPos, Integer> chests = dev.frosthaven.havencompat.copperchest.MountedCopperLook.stages(e);
+        if (copper.isEmpty() && chests.isEmpty()) return;
         double ox = oxidationTry();
         Map<BlockPos, BlockState> changed = new HashMap<>();
         for (BlockPos p : copper) {
@@ -88,6 +90,21 @@ public final class ContraptionAging {
                 BlockState s = now.get(p);
                 BlockState next = randomTick(s, p, now, r, ox);
                 if (next != null) { now.put(p, next); changed.put(p, next); }
+            }
+        }
+        /* Sophisticated Storage chests with the copper look (their stage is kept in the chest, not in the block): Mojang's
+           rule as on a placed one (CopperLook.randomTick); a double chest is one chest */
+        Map<BlockPos, Integer> agedChests = new HashMap<>();
+        java.util.Set<BlockPos> second = new java.util.HashSet<>();
+        for (BlockPos p : List.copyOf(chests.keySet())) {
+            if (second.contains(p)) continue;
+            BlockPos half = dev.frosthaven.havencompat.copperchest.MountedCopperLook.otherHalf(e.getContraption(), p);
+            if (half != null && chests.containsKey(half)) second.add(half); else half = null;
+            for (int n = poisson(r, lambda); n > 0 && chests.get(p) < 3; n--) {
+                if (!chestTick(chests.get(p), p, half, now, chests, r)) continue;
+                int next = chests.get(p) + 1;
+                chests.put(p, next); agedChests.put(p, next);
+                if (half != null) { chests.put(half, next); agedChests.put(half, next); }
             }
         }
         List<AbstractContraptionEntity> copies = new ArrayList<>(List.of(e));
@@ -98,6 +115,9 @@ public final class ContraptionAging {
                 if (to.getContraption() != null && to.getContraption().getBlocks().containsKey(c.getKey()))
                     to.setBlock(c.getKey(), new StructureBlockInfo(old.pos(), c.getValue(), old.nbt()));
         }
+        for (var c : agedChests.entrySet())
+            for (AbstractContraptionEntity to : copies) dev.frosthaven.havencompat.copperchest.MountedCopperLook.set(to, c.getKey(), c.getValue());
+        if (!agedChests.isEmpty()) LOG.once("chests", "{} copper look chest(s) on {} aged (the first contraption pass that aged any)", agedChests.size(), e.getName().getString());
         if (!changed.isEmpty()) LOG.once("aged", "{} copper block(s) on {} aged a stage (the first contraption pass that aged any)", changed.size(), e.getName().getString());
     }
 
@@ -123,6 +143,23 @@ public final class ContraptionAging {
         float mod = mine == 0 ? 0.75f : 1f;
         if (r.nextFloat() >= mod * f * f) return null;
         return ox ? next(s, pr) : WeatheringCopper.getNext(s.getBlock()).map(b -> b.withPropertiesOf(s)).orElse(null);
+    }
+
+    /** one random tick of an unwaxed copper look chest at {@code p} (its other half {@code half}, or null): true ages it */
+    static boolean chestTick(int mine, BlockPos p, BlockPos half, Map<BlockPos, BlockState> around, Map<BlockPos, Integer> chests, RandomSource r) {
+        if (r.nextFloat() >= VANILLA_TRY) return false;
+        int same = 0, older = 0;
+        for (BlockPos q : BlockPos.withinManhattan(p, REACH, REACH, REACH)) {
+            if (q.distManhattan(p) > REACH) break;
+            if (q.equals(p) || q.equals(half)) continue;
+            Integer st = chests.get(q);
+            if (st == null) { BlockState n = around.get(q); if (n == null || props(n) != null) continue; st = stage(n); }   /* vanilla copper and chests count */
+            if (st < 0) continue;
+            if (st < mine) return false;
+            if (st == mine) same++; else older++;
+        }
+        float f = (older + 1f) / (older + same + 1f);
+        return r.nextFloat() < (mine == 0 ? 0.75f : 1f) * f * f;
     }
 
     /** 0 unaffected .. 3 oxidized; -1 for anything else */

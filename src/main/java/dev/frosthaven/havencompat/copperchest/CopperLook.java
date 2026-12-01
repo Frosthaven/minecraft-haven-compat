@@ -205,6 +205,29 @@ public final class CopperLook {
         }
     }
 
+    /** 0 new .. 3 oxidized for an unwaxed copper look, -1 for a waxed one and for every other look. */
+    public static int agingStage(WoodType type) {
+        Look look = LOOKS.get(type);
+        return look == null || look.waxed() ? -1 : look.stage().ordinal();
+    }
+
+    /** As {@link #agingStage(WoodType)}, by the look's name as a chest saves it. */
+    public static int agingStage(String woodName) {
+        for (Map.Entry<WoodType, Look> look : LOOKS.entrySet()) if (look.getKey().name().equals(woodName)) return look.getValue().waxed() ? -1 : look.getValue().stage().ordinal();
+        return -1;
+    }
+
+    /** The unwaxed look of a stage (0..3), or null. */
+    public static WoodType look(int stage) {
+        return stage < 0 || stage >= WeatherState.values().length ? null : TYPES.get(new Look(WeatherState.values()[stage], false));
+    }
+
+    /** The saved name of {@link #look(int)}, or null. */
+    public static String lookName(int stage) {
+        WoodType type = look(stage);
+        return type == null ? null : type.name();
+    }
+
     /** The stage of copper that still ages at a position: a vanilla weathering block or an unwaxed chest of ours. */
     private static WeatherState agingStageAt(Level level, BlockPos pos) {
         if (level.getBlockState(pos).getBlock() instanceof ChangeOverTimeBlock<?> block && block.getAge() instanceof WeatherState stage) {
