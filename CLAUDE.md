@@ -1182,6 +1182,20 @@ it stays (checked 2026-10-18, 0.4.0). The real notch check is a Mac player's: bo
   (probe `ContainerFill`: Item Vault, two Create Deco colours, Vibrant Vaults, along x and z): 0.49.0 both Create Deco
   z stores took 168 of 320 stacks; 0.49.1 all eight took 320. After a Create Deco update: check the redirect still applies.
 
+- `contraptions/RiderView` + `mixin/RiderViewMixin` + `mixin/RiderViewSodiumMixin` (0.49.2, client; `create`, the second
+  also `sodium`; Shane, 2026-12-05: with several people on a train, riders "flicker into and out of existence constantly"
+  after a portal, drivers and seated mobs too). The game skips an entity while the terrain section at its feet is not
+  built (`LevelRenderer.renderLevel` -> `isSectionCompiled`, Sodium's `isSectionReady`), and Sodium skips one whose section
+  is not in its visible list (`SodiumWorldRenderer.isEntityVisible`). A train runs ahead of both (new terrain after a
+  portal, a fast line), and Create draws the carriage without asking either, so the train stayed and its riders blinked.
+  For an entity whose vehicle is an `AbstractContraptionEntity` both tests answer yes; the frustum test stays.
+  `[rider view]` once. Rig (`run_pair.py --ride 6 --rideshots --othercar --latency 40,25`, probe `RiderDraw`: per frame,
+  was each rider in view drawn in the main pass, and what each test said): 0.49.1 the drekki driver left out of 351 of
+  1294 frames in view, a second mob 378 of 1126, the other player 253 of 382 (another run); every missed frame had one
+  of the two tests false, 8336 of 8337 drawn frames had both true. 0.49.2: 0 of 11,313 in one game, 13 of 11,629 in the
+  other (the frustum test at the edge of the view). The first probe counted any pass and saw nothing: the Iris shadow
+  pass still drew them. A single game beside the driver did not show it in an 80 s ride.
+
 ## Release
 
 Push to `main`: CI publishes `haven-compat.jar` as the rolling `latest` release and `haven-compat-<version>.jar` as an
