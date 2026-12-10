@@ -154,7 +154,9 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
             Map.entry("ColorwheelProgramsMixin", List.of("colorwheel")),
             Map.entry("ColorwheelProgramMixin", List.of("colorwheel", "iris")),
             Map.entry("FlywheelTextureBufferMixin", List.of("flywheel")),
-            Map.entry("OxidationScrapeToolMixin", List.of("createoxidized")));
+            Map.entry("OxidationScrapeToolMixin", List.of("createoxidized")),
+            Map.entry("StylePacksMixin", List.of("structurize")),
+            Map.entry("StyleHoverMixin", List.of("structurize", "blockui")));
     /** Mixins that apply on macOS only ({@link Os#macOS()}): on Windows and Linux the target classes stay unchanged. */
     private static final Set<String> MAC_ONLY = Set.of("MacDropStackMixin", "MacDropStackScreenMixin");
 

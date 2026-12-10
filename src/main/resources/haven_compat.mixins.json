@@ -5,6 +5,7 @@
   "plugin": "dev.frosthaven.havencompat.mixin.CompatMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "StylePacksMixin",
     "OxidationRegisterIdMixin",
     "OxidationRegistrateIdMixin",
     "OxidationPropertiesMixin",
@@ -54,6 +55,7 @@
     "DecoContainerAxisMixin"
   ],
   "client": [
+    "StyleHoverMixin",
     "OreVeinOverlayMixin",
     "CarriageSnapMixin",
     "SeatMapsMixin",

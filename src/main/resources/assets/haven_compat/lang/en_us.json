@@ -70,5 +70,6 @@
   "haven_compat.megatorch_map.off": "Show Mega Torch areas",
   "block.haven_compat.brass_waystone": "Brass Waystone",
   "block.haven_compat.steel_waystone": "Steel Waystone",
-  "block.haven_compat.copper_waystone": "Copper Waystone"
+  "block.haven_compat.copper_waystone": "Copper Waystone",
+  "haven_compat.styles.haven_addition": "Haven addition"
 }

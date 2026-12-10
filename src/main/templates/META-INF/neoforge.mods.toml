@@ -76,3 +76,40 @@ config="${mod_id}.mixins.json"
     versionRange="*"
     ordering="NONE"
     side="CLIENT"
+
+# Style overlays (styles/PackOverlays): load after every mod whose MineColonies style packs we extend, so our overlay
+# registers after their packs.
+[[dependencies.${mod_id}]]
+    modId="structurize"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecolonies"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="stylecolonies"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="byzantine"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="direcolonies"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"

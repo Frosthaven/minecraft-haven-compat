@@ -1118,6 +1118,18 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   which is an ingredient of the dye recipe); dye data on a `minecraft:dyeable` item; then an item still coloured with no
   base becomes its family's white. Water washing is untouched (the maintainer's call, 2026-11-10). Audit 2026-11-10
   (throwaway proof step over every dyed item): see the pack's patch notes for families no fluid un-dyes.
+- `styles/PackOverlays` + `mixin/StylePacksMixin` (both sides) + `mixin/StyleHoverMixin` (client) (0.50.0, `structurize`;
+  the second also `blockui`): extra MineColonies huts inside another mod's style pack, read in place. Layout:
+  `blueprints/haven_compat/overlays/<folder>/haven-overlay.json` (`{"pack": "<pack name>"}`) and blueprint folders. After
+  Structurize's `StructurePacks.discoverPackAtPath` registers a pack an overlay names, it registers it again on a
+  read-only union file system: the upstream folder (in its own jar) with ours on top (ours win on the same path); the
+  pack.json, name and version stay theirs, so client and server agree. Nothing is copied to disk. `[style overlays]` logs
+  one line per merged pack with the count of our blueprints. Our file names start with `haven`; the Build Tool's hover
+  on such a blueprint (`WindowExtendedBuildTool.handleBlueprint`, the `Tooltip.setText(List)` calls, `@Local` the first
+  blueprint) gets the gold line "Haven addition" (`haven_compat.styles.haven_addition`). The mods.toml orders haven-compat
+  AFTER structurize, minecolonies, stylecolonies, byzantine and direcolonies so their packs register first. Content:
+  High Magic's Chef's Kitchen (`craftsmanship/luxury/havenkitchen1..5`, architects `["Frosthaven"]`). After a
+  Structurize update: check `[style overlays]` in latest.log and the Build Tool list and hover.
 - `mixin/CompatMixinPlugin`: each mixin applies only with all its mods in `LoadingModList` (`MODS_OF`: mixin simple name ->
   mod ids); `postApply` -> `PortalDepth.patched(target)`. The config is `required: false` with `defaultRequire: 1`: a target that moved fails
   that one mixin loudly in the log and the guard takes over.
