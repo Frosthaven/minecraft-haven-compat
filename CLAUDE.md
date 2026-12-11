@@ -1127,9 +1127,32 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   one line per merged pack with the count of our blueprints. Our file names start with `haven`; the Build Tool's hover
   on such a blueprint (`WindowExtendedBuildTool.handleBlueprint`, the `Tooltip.setText(List)` calls, `@Local` the first
   blueprint) gets the gold line "Haven addition" (`haven_compat.styles.haven_addition`). The mods.toml orders haven-compat
-  AFTER structurize, minecolonies, stylecolonies, byzantine and direcolonies so their packs register first. Content:
-  High Magic's Chef's Kitchen (`craftsmanship/luxury/havenkitchen1..5`, architects `["Frosthaven"]`). After a
-  Structurize update: check `[style overlays]` in latest.log and the Build Tool list and hover.
+  AFTER structurize, minecolonies, stylecolonies, byzantine and direcolonies so their packs register first.
+  Overlay packs (81 blueprints; each file byte-identical to the approved one in `~/.cache/haven-styles/ours/`):
+  - High Magic (Stylecolonies): Chef's Kitchen `craftsmanship/luxury/havenkitchen1..5` (0.50.0).
+  - Caledonia (MineColonies): `infrastructure/mineshafts/haven{simple,medium}quarry{1,shaft1}` (0.51.0).
+  - Shogun (Byzantine): `fundamentals/resources/havensimplequarry{1,shaft1}` (0.51.0).
+  - 0.52.0, the approved gap buildings: Medieval Birch, Medieval Dark Oak, Medieval Oak (MineColonies): Alchemist
+    `craftsmanship/luxury/havenalchemist1..5` and both quarries (as Caledonia); Medieval Spruce (MineColonies): both
+    quarries; Lost Mesa City (MineColonies) and Antique (Stylecolonies): Kitchen `craftsmanship/luxury/havenkitchen1..5`;
+    Stalactite Caves (MineColonies): Kitchen and Alchemist (`craftsmanship/luxury`), Mystical Site, Nether Worker,
+    Graveyard (`mystic/haven{mysticalsite,netherworker,graveyard}1..5`); Frontier (Stylecolonies):
+    `agriculture/{husbandry,horticulture}/shepherd4,5` under the pack's own names, so ours replace its files (the
+    Shepherd's Hut for levels 4 and 5) and get no "Haven addition" hover; `[style overlays]` counts distinct file names,
+    so Frontier logs 2 for its 4 files.
+  Shaft blueprints carry Structurize's invisible tag: listed in creative only (`BlueprintTagUtils.isInvisible`).
+  After a MineColonies, Stylecolonies, Byzantine or Structurize update: `[style overlays]` in latest.log names all 11
+  packs with their counts and no WARN; a pack renamed or a folder moved upstream leaves our files unmerged or in the
+  wrong folder (Build Tool: each building in its pack and folder, hover "Haven addition"); for Frontier, compare the
+  pack's new `shepherd4/5` with ours (an upstream fix makes our copies unneeded; a changed hut layout needs a new copy).
+  Test of 0.52.0 (2026-12-11, hidden client, throwaway harness, this jar with MineColonies 1.1.1368, Structurize 1.0.832,
+  Stylecolonies 1.15.68, Byzantine 37): `[style overlays]` merged all 11 packs (9 + 25 + 4 + 5 + 4 + 9 + 9 + 5 + 2 + 5 + 2);
+  each of the 81 files read through its pack's path is our file (sha256); the Build Tool (its own blueprint mapping) lists
+  every new building under its hut in the pack's folder with the hover "Haven addition" (Frontier's shepherd without),
+  High Magic's kitchen and Caledonia's quarries too; in survival the Medieval Spruce mineshafts list the two quarries and
+  no shaft; Frontier husbandry, Shepherd's Hut, level 4 selects `shepherd4` with the Shepherd's Hut anchor and a creative
+  Complete paste puts the Shepherd's Hut block there (a paste registers no colony building). Load warnings seen:
+  Domum's `vanilla_wall_compat` side properties (Lost Mesa City kitchens 4, 5 and High Magic's 3 to 5 hold that block).
 - `guards/GuardEndermen` + `GuardEndermenRows` + `EndermanRule` (pure) (0.52.0, `minecolonies`; Shane, 2026-12-11: separate
   switches for hostile and unprovoked endermen, unprovoked off). MineColonies 1.1.1368's guard mob list is
   `BuildingModules.GUARD_ENTITY_LIST` = `EntityListModule("hostiles")` with an inverted view: an id in the set = a mob the
