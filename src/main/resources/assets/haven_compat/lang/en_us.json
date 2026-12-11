@@ -71,5 +71,7 @@
   "block.haven_compat.brass_waystone": "Brass Waystone",
   "block.haven_compat.steel_waystone": "Steel Waystone",
   "block.haven_compat.copper_waystone": "Copper Waystone",
-  "haven_compat.styles.haven_addition": "Haven addition"
+  "haven_compat.styles.haven_addition": "Haven addition",
+  "haven_compat.guard_endermen.hostile": "Enderman (Hostile)",
+  "haven_compat.guard_endermen.unprovoked": "Enderman (Unprovoked)"
 }

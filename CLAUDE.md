@@ -1130,6 +1130,44 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   AFTER structurize, minecolonies, stylecolonies, byzantine and direcolonies so their packs register first. Content:
   High Magic's Chef's Kitchen (`craftsmanship/luxury/havenkitchen1..5`, architects `["Frosthaven"]`). After a
   Structurize update: check `[style overlays]` in latest.log and the Build Tool list and hover.
+- `guards/GuardEndermen` + `GuardEndermenRows` + `EndermanRule` (pure) (0.52.0, `minecolonies`; Shane, 2026-12-11: separate
+  switches for hostile and unprovoked endermen, unprovoked off). MineColonies 1.1.1368's guard mob list is
+  `BuildingModules.GUARD_ENTITY_LIST` = `EntityListModule("hostiles")` with an inverted view: an id in the set = a mob the
+  guards leave alone; the window shows ON for ids not in the set; no defaults (`AbstractBuildingGuards.calculateMobs` is
+  empty), so endermen (MONSTER) were attacked. The list is on the guard tower, barracks tower, gatehouse and stable (not the
+  barracks itself). "Enderman (Hostile)" is MineColonies' own `minecraft:enderman` entry (same storage, default on);
+  "Enderman (Unprovoked)" is `haven_compat:enderman_unprovoked` in the same set, present = on, so every building, old ones
+  too, starts off. Provoked = `getTarget() != null || isCreepy() || isAngry() || getLastHurtByMob() != null`. A fight the guard
+  was allowed to start goes on while the enderman turns calm or angry (`EndermanRule`). Mixins (targets by name):
+  `GuardEndermenTargetMixin` HEAD of static `AbstractEntityAIGuard.isAttackableTarget(AbstractEntityCitizen, LivingEntity)`
+  (the one check for melee, cavalry, ranged and druid combat, the druid's potion splash and help calls; only
+  `EntityType.ENDERMAN`, else MineColonies decides); self-defence is untouched (`TargetAI.isEntityValidTarget` accepts
+  `getLastHurtByMob()` before the list). `GuardEndermenListMixin` HEAD of `EntityListModule.deserializeNBT` (MineColonies
+  drops ids that are not entity types; ours is kept; fields `mobsAllowed`, `id`, tag `newmoblist`). Client:
+  `GuardEndermenWindowMixin` on `EntityListModuleWindow` (`<init>` TAIL adds our row to `groupedItemList`; `switchClicked`'s
+  `isInverted` read is false for our row; before `updateResourceList()` in `updateResources` our row goes right after
+  Enderman and the search matches it by label) and `GuardEndermenRowMixin` on `EntityListModuleWindow$1.updateElement`
+  (`EntityType.getDescription()` -> our two labels, the `isInverted` read false for our row; `this$0`; TAIL: the name box
+  of our rows reaches the switch on one line, `GuardEndermenRows.fit`: the layout's `resourceName` text is 100 x 12 and
+  wraps, which cut "Enderman (Unprovoked)" to "Enderman"; reused row panes get 100 x 12 back). Sync and the assign
+  message (`AssignFilterableEntityMessage`) carry any id: no packet of ours. Mixed versions: new server + old client shows
+  one "Enderman" row (= Hostile), calm endermen ignored; old server + new client shows both rows, Unprovoked does nothing
+  there and is dropped at that server's next load. `[guard endermen]` at common setup: "patch applied" (loads the target
+  classes, checks `CompatMixinPlugin.applied`), WARN with the missing targets; one line at the first enderman check.
+  Drekki Rancher's drekki guards (`compat/minecolonies/ColonyGuards.fair`) read the list themselves (`minecraft:enderman`
+  only): they follow Hostile and also attack calm endermen until that mod reads our id.
+  Test (2026-12-11, hidden client, a throwaway harness mod in a moddev run with MineColonies 1.1.1368 and this jar: a colony
+  by `createColony`, huts by `addNewBuilding` at level 5, a knight's guard tower, an archer's guard tower, a barracks tower
+  with knight, archer and druid; a NoAI enderman 5 blocks from the hut per scenario, a guard "attacks" when its target is the
+  enderman or it hit it; each scenario starts with the guards back at the hut in NO_TARGET, sleep cut short): all 24
+  scenarios pass on the three buildings: calm + Hostile on/Unprovoked off -> no attack in 30 s; target set or hit by a player
+  -> knight, archer and druid attack (3 to 53 ticks); Unprovoked on (Hostile on or off) -> all attack a calm one; both off +
+  angry -> none in 30 s; both off and the enderman hits each guard -> each fights back. Saves: the module's NBT round trip,
+  a pre-patch save with Enderman on -> Hostile on/Unprovoked off, with Enderman off -> Hostile off; a second launch of the
+  same world kept (on, on), (on, off), (off, on). Window (guard tower and barracks tower): both rows with their labels, a
+  click on Unprovoked and on Hostile changes the server's list, reopened and reloaded windows show it. Not tested: a mixed
+  client/server pair, the gatehouse and stable (same module), a live enderman with AI. After a MineColonies update: `[guard endermen]` says applied, the mob list of a guard
+  tower shows both rows, and a calm enderman next to a guard tower stays alive.
 - `mixin/CompatMixinPlugin`: each mixin applies only with all its mods in `LoadingModList` (`MODS_OF`: mixin simple name ->
   mod ids); `postApply` -> `PortalDepth.patched(target)`. The config is `required: false` with `defaultRequire: 1`: a target that moved fails
   that one mixin loudly in the log and the guard takes over.

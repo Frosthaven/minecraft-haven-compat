@@ -52,7 +52,9 @@
     "PortalWallRidersMixin",
     "CarrySlotMixin",
     "ZeroMoveCollideMixin",
-    "DecoContainerAxisMixin"
+    "DecoContainerAxisMixin",
+    "GuardEndermenTargetMixin",
+    "GuardEndermenListMixin"
   ],
   "client": [
     "StyleHoverMixin",
@@ -145,7 +147,9 @@
     "ArsTouchHintMixin",
     "ArsCastOverMobMixin",
     "SettingsStacksSyncMixin",
-    "PortalStagnateMessageMixin"
+    "PortalStagnateMessageMixin",
+    "GuardEndermenWindowMixin",
+    "GuardEndermenRowMixin"
   ],
   "injectors": {
     "defaultRequire": 1

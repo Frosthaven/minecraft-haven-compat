@@ -156,7 +156,11 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
             Map.entry("FlywheelTextureBufferMixin", List.of("flywheel")),
             Map.entry("OxidationScrapeToolMixin", List.of("createoxidized")),
             Map.entry("StylePacksMixin", List.of("structurize")),
-            Map.entry("StyleHoverMixin", List.of("structurize", "blockui")));
+            Map.entry("StyleHoverMixin", List.of("structurize", "blockui")),
+            Map.entry("GuardEndermenTargetMixin", List.of("minecolonies")),
+            Map.entry("GuardEndermenListMixin", List.of("minecolonies")),
+            Map.entry("GuardEndermenWindowMixin", List.of("minecolonies")),
+            Map.entry("GuardEndermenRowMixin", List.of("minecolonies")));
     /** Mixins that apply on macOS only ({@link Os#macOS()}): on Windows and Linux the target classes stay unchanged. */
     private static final Set<String> MAC_ONLY = Set.of("MacDropStackMixin", "MacDropStackScreenMixin");
 
@@ -197,8 +201,15 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
 
     @Override public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 
+    /** Target classes (binary names) that at least one of our mixins was applied to. */
+    private static final Set<String> APPLIED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** A mixin of ours was applied to this class (binary name, e.g. {@code a.b.Outer$1}); for the start-up reports. */
+    public static boolean applied(String targetClass) { return APPLIED.contains(targetClass); }
+
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         PortalDepth.patched(targetClassName);   // records any target; patched() asks for the two portal ones
+        APPLIED.add(targetClassName.replace('/', '.'));
     }
 }
