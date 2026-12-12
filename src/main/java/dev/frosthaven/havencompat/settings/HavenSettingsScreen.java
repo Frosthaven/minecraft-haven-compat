@@ -33,6 +33,11 @@ public final class HavenSettingsScreen extends Screen {
             addRenderableWidget(distance);
             y += 2 * ROW;
         }
+        if (ModList.get().isLoaded("create")) {
+            addRenderableWidget(new StepSlider(x, y, dev.frosthaven.havencompat.createdistance.CreateAnimationDistance.SETTING,
+                    dev.frosthaven.havencompat.createdistance.CreateAnimationDistance.STEPS, "create_animation_distance"));
+            y += ROW;
+        }
         if (ModList.get().isLoaded("entity_texture_features")) {
             addRenderableWidget(row(PlayerAnimationData.SETTING, PlayerAnimationData.Level.values(), "player_animation_data", x, y, chosen -> {}));
         }
@@ -72,6 +77,58 @@ public final class HavenSettingsScreen extends Screen {
         @Override
         protected void applyValue() {
             setting.set(setting.min + (int) Math.round(value * (setting.max - setting.min)));
+        }
+
+        @Override
+        public void onRelease(double mouseX, double mouseY) {
+            super.onRelease(mouseX, mouseY);
+            setting.save();
+        }
+
+        @Override
+        public boolean keyPressed(int key, int scan, int modifiers) {
+            boolean used = super.keyPressed(key, scan, modifiers);
+            if (used) setting.save();
+            return used;
+        }
+    }
+
+    /**
+     * A slider over fixed steps (the last one may be "Unlimited": lang key haven_compat.settings.<key>.unlimited), saved
+     * when let go; lang keys haven_compat.settings.<key> (with the value) and .<key>.tip.
+     */
+    private static final class StepSlider extends net.minecraft.client.gui.components.AbstractSliderButton {
+        private final SavedNumber setting;
+        private final int[] steps;
+        private final String base;
+
+        StepSlider(int x, int y, SavedNumber setting, int[] steps, String key) {
+            super(x, y, 250, 20, Component.empty(), (double) index(steps, setting.get()) / (steps.length - 1));
+            this.setting = setting;
+            this.steps = steps;
+            this.base = "haven_compat.settings." + key;
+            setTooltip(Tooltip.create(Component.translatable(base + ".tip")));
+            updateMessage();
+        }
+
+        /** the step nearest to v */
+        private static int index(int[] steps, int v) {
+            int best = 0;
+            for (int i = 1; i < steps.length; i++) if (Math.abs(steps[i] - v) < Math.abs(steps[best] - v)) best = i;
+            return best;
+        }
+
+        @Override
+        protected void updateMessage() {
+            int v = setting.get();
+            Component shown = v >= setting.max ? Component.translatable(base + ".unlimited")
+                    : Component.translatable(base + ".blocks", v);
+            setMessage(Component.translatable(base, shown));
+        }
+
+        @Override
+        protected void applyValue() {
+            setting.set(steps[(int) Math.round(value * (steps.length - 1))]);
         }
 
         @Override

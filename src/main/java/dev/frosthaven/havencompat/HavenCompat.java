@@ -85,12 +85,16 @@ public final class HavenCompat {
         if (net.neoforged.fml.ModList.get().isLoaded("immersive_portals_core")) dev.frosthaven.havencompat.leaks.LevelUnloads.register(NeoForge.EVENT_BUS);
         if (net.neoforged.fml.ModList.get().isLoaded("ntgl")) dev.frosthaven.havencompat.leaks.NtglPlayers.register(NeoForge.EVENT_BUS);
         if (net.neoforged.fml.ModList.get().isLoaded("create")) dev.frosthaven.havencompat.leaks.DeadLevelRefs.register(NeoForge.EVENT_BUS);
+        if (net.neoforged.fml.ModList.get().isLoaded("create")) {   /* steam engine and blaze burner effects: off far away, burner particles on a budget near */
+            modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, e -> dev.frosthaven.havencompat.steam.SteamEffects.report());
+        }
         ServerListSync.register(NeoForge.EVENT_BUS);
         JadeNotch.register(NeoForge.EVENT_BUS);
         dev.frosthaven.havencompat.binder.BinderFix.register(NeoForge.EVENT_BUS);
         dev.frosthaven.havencompat.signs.SignEditorLayout.register(NeoForge.EVENT_BUS);
         dev.frosthaven.havencompat.portals.PortalView.SETTING.load();
         dev.frosthaven.havencompat.portals.PortalView.DISTANCE.load();
+        dev.frosthaven.havencompat.createdistance.CreateAnimationDistance.SETTING.load();
         dev.frosthaven.havencompat.animations.PlayerAnimationData.SETTING.load();
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, (mod, parent) -> new dev.frosthaven.havencompat.settings.HavenSettingsScreen(parent));
         ShaderOptions.apply();   // before Iris loads its pack

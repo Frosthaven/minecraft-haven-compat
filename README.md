@@ -2,7 +2,7 @@
 
 Fixes between mods of the Haven server's modpack (Minecraft 1.21.1, NeoForge) that belong to none of the
 mods themselves. Each fix switches itself off when the mods it is about are not installed, so the jar is safe in any
-pack. One setting (Immersive Portal Rendering); everything else needs no configuration. All fixes run in the game client except the Mekanism, schematic, portal crossing and card binder sort ones, which (also) run on the server: Mekanism, schematics, portal crossings, card binder sort, trains and elevators (spawn position), the delete key, spell aim, elevator riders and printed deployers.
+pack. Settings: Immersive Portal Rendering, Player Animation Data, Create Animation Distance; everything else needs no configuration. All fixes run in the game client except the Mekanism, schematic, portal crossing and card binder sort ones, which (also) run on the server: Mekanism, schematics, portal crossings, card binder sort, trains and elevators (spawn position), the delete key, spell aim, elevator riders and printed deployers.
 
 | Fix | Mods | What it does |
 |---|---|---|
@@ -60,6 +60,7 @@ pack. One setting (Immersive Portal Rendering); everything else needs no configu
 | Elevator keeps its called floor (server) | Create | An elevator no longer drives to height 0 and ignores its button after a server restart. Create could lose the saved floor of an elevator whose chunk was loaded but not active, and then save "0" as the floor. The saved floor is now kept, never invented, and an elevator already holding that 0 goes back to the floor it was last called to. |
 | Turned schematics keep working (server) | Create, Create Ore Excavation | A schematic placed turned or mirrored now comes out working: fluid tank and item vault groups join as one (they came out in pieces), a Rotation Speed Controller keeps its direction relative to the rest of the machine (belts and machines behind it ran backwards), and a Drilling Machine keeps all its parts (most fell away and it reported a speed problem). |
 | Vein overlay switches off | Create Ore Excavation, JourneyMap | The full map's "veins overlay" switch removes every vein box and label. Before, boxes drawn before a dimension change (every portal crossing) stayed on the map with the switch off. |
+| Create Animation Distance (setting) | Create, Flywheel, Create Crafts & Additions | Create machines farther than this many blocks (default 30, Haven Compat settings screen: 8 to 128 or Unlimited) stop their moving parts (steam engine pistons, deployers, arms, presses, mixers and others pause in their last pose), steam jets, burner flames and smoke and boiler sounds; shafts and cogs keep turning, and closer machines are unchanged. Nearer, a large plant's burners share a flame and smoke budget and its boilers a sound budget, so it still flames and hisses everywhere at a lower total. A running steam plant of 54 engines and 55 burners played about 110 sounds a second, each traced by Sound Physics Remastered even where nobody hears it. Measured at a shop 40 blocks from that plant: client tick 6.5 to 4.3 ms, 1 % low 48 to 72 FPS. |
 
 ## Download
 

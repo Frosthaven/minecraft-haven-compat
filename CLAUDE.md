@@ -71,6 +71,41 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   `jcmd <pid> GC.class_histogram | grep -E 'CarriageContraptionEntity|ControlledContraptionEntity'` at the start and
   the end (it forces a full collection): the counts stay near the loaded number. After a Create update read
   `ContraptionHandler` again: with weak references in its queue this mixin can go.
+- Create Animation Distance (0.52.2, client, `create` / `flywheel`): one player setting on the Haven Compat settings screen,
+  under the portal rows (`createdistance/CreateAnimationDistance.SETTING`, a `SavedNumber` in
+  `config/haven-compat-create-animation.json`, key `distance`; slider steps `STEPS` 8 to 128 and Unlimited = 1000; default 30,
+  Shane 2026-12-12). Other fixes read it through `CreateAnimationDistance.blocks()` / `beyond(level, pos)` (false in any level
+  but the player's: portal-seen levels, Ponder, schematics and contraption render levels count as near). Beyond it:
+  - `createdistance/CreateFrameVisuals` + `mixin/FlywheelFrameVisualsMixin` (RETURN of Flywheel 1.0.6
+    `Storage.lambda$framePlan$1`, the supplier of `simpleDynamicVisuals`, block entity storage only) and
+    `mixin/FlywheelBlockEntityVisualAccessor`: block entity visuals beyond the distance get no `beginFrame` (steam engine
+    piston and linkage, deployer, arm, press, mixer, funnels, tunnels, gauges, packager, frogport, chain conveyor and
+    others' moving parts stay in their last pose and move again from the first frame back in range). A visual created beyond
+    the distance still gets one first frame (`POSED`), so no part sits in an unset pose. Visuals that draw part of a moving
+    contraption always run (`CONTRAPTION_PARTS`: rope, hose and elevator pulleys, bearing tops, gantry carriages), or a
+    frozen rope would not reach a moving elevator. Flywheel's own limiter
+    (`limitUpdates`, `BandedPrimeLimiter`: every frame within 45 blocks, then every 2nd, 3rd ... frame) is used only by blaze
+    burners in Create 6.0.10, so it does not cover these. Entity visuals (contraptions, trains) are never filtered; shaft and
+    cog rotation is GPU work and keeps going. Counters `plans`, `seen`, `run` (static) for a probe.
+  - `steam/SteamEffects` + `mixin/SteamEngineEffectsMixin` (`SteamEngineBlockEntity.spawnParticles`: jets and the boiler's
+    queued piston sounds), `mixin/BurnerEffectsMixin` (`spawnParticles(HeatLevel, D)` and `tickAnimation()` of Create's
+    `BlazeBurnerBlockEntity` and Create Crafts & Additions' `LiquidBlazeBurnerBlockEntity`, its own copy), `mixin/BoilerSoundMixin`
+    (Create's `SoundPool.playAt`): none runs beyond the distance. Vanilla adds no particle beyond 32 blocks anyway
+    (`LevelRenderer.addParticleInternal`); the loudest plant sound (boiler hiss, candle extinguish at volume
+    3 / max(2, engines / 6), at most 1.5) is silent beyond 24 blocks. Sounds are the costly part: Sound Physics Remastered
+    traces rays for every sound within its `max_sound_processing_distance` (512 in the pack), audible or not.
+  Near (any distance setting): burner particles share `BURNER_BUDGET` (16) spawn calls a tick over all burners, boiler sound
+  plays (a hiss and a steam puff each) `SOUND_BUDGET` (1) a tick; above the budget each call passes at the rate budget / calls
+  (random, so every burner still flames). Test switches `SteamEffects.budgetOn` / `soundOn` (static, set by reflection).
+  Log `[steam effects]` once at start with the patched classes (a warning names any that are not), `[create animation
+  distance]` once at the first paused visual.
+  Measured 2026-12-12 (rig ~/.cache/haven-fpstest, Shane's shop 40 blocks from his plant of 54 engines and 55 liquid
+  burners; one client, switches alternated, 3 runs each, RTX 4090): at the shop Unlimited without budgets 194 fps, 1 % low
+  48, client tick 6.5 ms, 275 frame visuals; at 30: 217 fps, 1 % low 72, tick 4.3 ms, 79 visuals; plant stopped 210 / 71 /
+  4.4 ms. Beside the plant (5 blocks): tick 5.3 -> 4.9 ms, plant sounds 108 -> 63 a second, flames 323 -> 97, smoke 247 -> 72
+  a second. Check after a Create, Flywheel, Colorwheel or Create Crafts & Additions update: `[steam effects]` names all four
+  targets and no warning, `[create animation distance]` appears with a plant or deployer beyond the distance; probe the
+  counters (`CreateFrameVisuals.seen` / `run`) at Unlimited and 30.
 - Waypoint icons (`journeymap/WaypointIcons`, `mixin/JourneyMapIconMixin` on `TextureCache.getWaypointIcon`'s
   `resolveImage`, `mixin/JourneyMapIconButtonMixin` on `ImageSelectButton.renderWidget`'s `getTexture`): a missing icon
   texture falls back to `journeymap:textures/waypoint/icon/waypoint-icon.png`. Reproduce: a waypoint with icon
