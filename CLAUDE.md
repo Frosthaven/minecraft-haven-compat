@@ -94,9 +94,12 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
     (`LevelRenderer.addParticleInternal`); the loudest plant sound (boiler hiss, candle extinguish at volume
     3 / max(2, engines / 6), at most 1.5) is silent beyond 24 blocks. Sounds are the costly part: Sound Physics Remastered
     traces rays for every sound within its `max_sound_processing_distance` (512 in the pack), audible or not.
-  Near (any distance setting): burner particles share `BURNER_BUDGET` (16) spawn calls a tick over all burners, boiler sound
-  plays (a hiss and a steam puff each) `SOUND_BUDGET` (1) a tick; above the budget each call passes at the rate budget / calls
-  (random, so every burner still flames). Test switches `SteamEffects.budgetOn` / `soundOn` (static, set by reflection).
+  Near (any distance setting): burner particles share `BURNER_BUDGET` (16) spawn calls a tick over all burners (above it each
+  call passes at the rate budget / calls, random, so every burner still flames). Boiler sounds (a hiss and a steam puff per
+  play, both through `SoundPool.playAt` at the engine's position) come only from the `NEAREST_ENGINES` (10, Shane
+  2026-12-12) engines nearest to the camera (`steam/NearestEngines`: every engine that asked in the last 100 ticks is
+  remembered, the set is chosen again each tick, an allowed engine counts 1.5 blocks nearer against flicker); the others
+  reach neither the sound engine nor Sound Physics. Test switches `SteamEffects.budgetOn` / `soundOn` / `nearestOverride` (static, set by reflection).
   Log `[steam effects]` once at start with the patched classes (a warning names any that are not), `[create animation
   distance]` once at the first paused visual.
   Measured 2026-12-12 (rig ~/.cache/haven-fpstest, Shane's shop 40 blocks from his plant of 54 engines and 55 liquid

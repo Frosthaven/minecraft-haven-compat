@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * sound, the boiler's hiss (candle extinguish, volume up to 1.5), is silent beyond 24 blocks. A burner head that missed
  * ticks chases its angle again from the first tick back in range.</li>
  * <li>Near: burner particles have a budget of {@link #BURNER_BUDGET} spawn calls a tick over all burners in range, and
- * boiler sound plays a budget of {@link #SOUND_BUDGET}; with more in range each one goes through at the rate
+ * only the {@link #NEAREST_ENGINES} steam engines nearest to the listener play their boiler sounds; burners: with more in range each one goes through at the rate
  * budget / calls, so every burner still flames and the plant still hisses.</li>
  * </ul>
  * Only block entities in the player's own level count: a level seen through an Immersive Portals portal keeps all its
@@ -30,16 +30,19 @@ public final class SteamEffects {
     public static final int BURNER_BUDGET = 16;
 
     /**
-     * boiler sound plays a tick over all boilers within the distance (each play is a hiss and a steam puff, so two sounds);
-     * above it each play goes through at the rate budget / plays. Sound Physics Remastered traces rays for every
-     * sound, so each play costs the client tick far more than its particles
+     * steam engines whose boiler sounds play: the nearest this many to the listener (Shane, 2026-12-12: "closest 10");
+     * the others stay silent and reach neither the sound engine nor Sound Physics Remastered, which traces rays for every
+     * sound it is given. Each play is a candle hiss and a steam puff together (Create's boiler sound pool).
      */
-    public static final int SOUND_BUDGET = 1;
+    public static final int NEAREST_ENGINES = 10;
 
     /** switches for tests (a probe sets them by reflection); all on in play */
     static volatile boolean budgetOn = true, soundOn = true;
+    /** test switch: when above 0, used in place of NEAREST_ENGINES */
+    static volatile int nearestOverride;
 
-    private static final Budget BURNERS = new Budget(), SOUNDS = new Budget();
+    private static final Budget BURNERS = new Budget();
+    private static final NearestEngines ENGINES = new NearestEngines();
 
     private SteamEffects() {}
 
@@ -70,7 +73,7 @@ public final class SteamEffects {
             (methods && dev.frosthaven.havencompat.mixin.CompatMixinPlugin.applied(t[0]) ? on : off).add(name);
         }
         if (!on.isEmpty()) LOG.once("on", "effects off beyond the Create animation distance ({}), budgets a tick: {} burner particle calls,"
-                + " {} boiler sound plays: {}", CreateAnimationDistance.unlimited() ? "unlimited" : CreateAnimationDistance.blocks(), BURNER_BUDGET, SOUND_BUDGET, on);
+                + " boiler sounds from the nearest {} engines: {}", CreateAnimationDistance.unlimited() ? "unlimited" : CreateAnimationDistance.blocks(), BURNER_BUDGET, NEAREST_ENGINES, on);
         if (!off.isEmpty()) LOG.warnOnce("off", "NOT applied (mod changed?), effects run as before: {}", off);
     }
 
@@ -93,11 +96,13 @@ public final class SteamEffects {
         return true;
     }
 
-    /** Boiler sound pool (Create's {@code SoundPool.playAt}): true when this play is skipped */
+    /** Boiler sound pool (Create's {@code SoundPool.playAt}, pos = the engine): true when this play is skipped */
     public static boolean skipBoilerSound(Level level, BlockPos pos) {
         if (far(level, pos)) return true;
-        if (!soundOn || CreateAnimationDistance.distanceSqr(level, 0, 0, 0) < 0 || SOUNDS.pass(level, SOUND_BUDGET)) return false;
-        LOG.once("sound budget", "boiler sounds share a budget of {} plays a tick ({} plays in range)", SOUND_BUDGET, SOUNDS.last);
+        if (!soundOn || CreateAnimationDistance.distanceSqr(level, 0, 0, 0) < 0) return false;
+        net.minecraft.world.phys.Vec3 camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        if (ENGINES.allows(level, pos, camera, nearestOverride > 0 ? nearestOverride : NEAREST_ENGINES)) return false;
+        LOG.once("nearest engines", "boiler sounds come from the nearest {} engines ({} engines asked)", NEAREST_ENGINES, ENGINES.remembered());
         return true;
     }
 
