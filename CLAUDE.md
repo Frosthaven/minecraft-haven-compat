@@ -1219,6 +1219,34 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   click on Unprovoked and on Hostile changes the server's list, reopened and reloaded windows show it. Not tested: a mixed
   client/server pair, the gatehouse and stable (same module), a live enderman with AI. After a MineColonies update: `[guard endermen]` says applied, the mob list of a guard
   tower shows both rows, and a calm enderman next to a guard tower stays alive.
+- Iron's ring check once per frame (`spells/EquippedLookups` + `mixin/IronsEquippedMixin`, client, `irons_spellbooks` +
+  `curios`; HEAD and RETURN of `CurioBaseItem.isEquippedBy(LivingEntity)`, require 0): Iron's Spellbooks 3.16.3's
+  `EntityMixin` asks on every `Entity.isInvisibleTo(player)` whether the viewer wears the Ring of Visibility; JourneyMap's
+  minimap icons, mob health bars and name tags ask it for every entity in every frame. Each ask built Curios 9.5.1's
+  cache key as text (`Curios.itemCacheKey`) before Curios answered from its own cache (same game tick, at most 1 s old):
+  7.4 % of the render thread at Shane's shop (frame study 2026-12-12). Now the local player's answer per item is kept
+  from its first ask until the frame ends (`RenderFrameEvent.Pre` to `Post`, render thread, same game time); all other
+  calls are unchanged; vanilla's per-entity part runs as before. No packet runs inside a frame, so the answer equals
+  Curios' own. Curios has no cheaper query (`findFirstCurio(Predicate)` skips the key but scans every slot uncached).
+  `[curio lookups]` once at the first kept answer; a WARN at client setup when the target or the mixin is missing.
+  Check (2026-12-12, hidden game, throwaway probe): `isInvisibleTo(player)` for every entity within 48 blocks, asked twice
+  inside a frame and once in a client tick (outside any frame), with an invisible husk, pig and armor stand: no ring
+  (hidden), ring worn in a Curios slot (seen), ring only held (hidden), a team with `seeFriendlyInvisibles` (teammate seen),
+  spectator (seen), ring on and off every 0.5 s: 12,578 frames, no answer differed between the two asks or from the tick
+  answer except one sample at a game mode switch (probe timing); names, health bars and minimap the same as 0.52.1.
+  Render CPU at the shop with all three 2026-12-12 fixes: 4.02 -> 3.51 ms per frame; this path 7.4 % -> 0.5 % (JFR).
+- Far deployer items (`deployers/HeldItemDistance` + `mixin/DeployerItemDistanceMixin`, client, `create`; HEAD of
+  `DeployerRenderer.renderItem`, cancellable, require 0): a placed deployer's held item (Create's and Create Encased'
+  deployers, both drawn by `DeployerRenderer`) is drawn by its block entity renderer in every frame; Flywheel only
+  instances the shaft, pole and hand. Beyond `HeldItemDistance.maxDistance()` (30 blocks; to read the "Create animation
+  distance" setting) from the block entity dispatcher's camera (each view's own, as vanilla's distance check) the item is
+  not drawn; filter slot and parts unchanged; only in a `ClientLevel` (Ponder, schematics unchanged). Deployers on a moving
+  contraption draw no held item in Create 6 (`disableBlockEntityRendering`, `DeployerActorVisual`). 5.8 % of the render
+  thread at the shop (28 tree farm deployers holding saplings within 64 blocks, 2 within 30). `[deployer items]` once at
+  the first skip. Check (2026-12-12): Create's deployer, a brass and a copper Create Encased deployer (sapling, cobbled
+  deepslate) and an upward one (display mode) at 5, 29, 31 and 40 blocks: the same as 0.52.1 up to 29, items gone at 31.
+  An upward deployer used as an item display also loses its item beyond the distance. JFR at the shop: 5.8 % -> 0.5 %.
+  Test scenes: a deployer placed by `setblock` needs its item in `Inventory` slot 0 (the server rebuilds `HeldItem`).
 - `mixin/CompatMixinPlugin`: each mixin applies only with all its mods in `LoadingModList` (`MODS_OF`: mixin simple name ->
   mod ids); `postApply` -> `PortalDepth.patched(target)`. The config is `required: false` with `defaultRequire: 1`: a target that moved fails
   that one mixin loudly in the log and the guard takes over.

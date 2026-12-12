@@ -75,6 +75,13 @@ public final class HavenCompat {
         if (net.neoforged.fml.ModList.get().isLoaded("journeymap")) {
             dev.frosthaven.havencompat.journeymap.MapSecondKey.register(modBus, NeoForge.EVENT_BUS);
         }
+        if (net.neoforged.fml.ModList.get().isLoaded("irons_spellbooks") && net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            dev.frosthaven.havencompat.spells.EquippedLookups.register(NeoForge.EVENT_BUS);   /* Iron's ring check once per frame, not per entity */
+            modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, e -> dev.frosthaven.havencompat.spells.EquippedLookups.report());
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("create")) {
+            modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, e -> dev.frosthaven.havencompat.deployers.HeldItemDistance.report());
+        }
         dev.frosthaven.havencompat.hud.HudPoseGuard.register(NeoForge.EVENT_BUS);
         PortalShaderGuard.register(NeoForge.EVENT_BUS);
         dev.frosthaven.havencompat.portals.WarmQueue.register(NeoForge.EVENT_BUS);
