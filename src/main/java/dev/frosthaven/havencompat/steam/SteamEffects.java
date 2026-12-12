@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * smoke; {@code tickAnimation}: the head). Each block entity runs them every client tick; a plant of 54 engines and 55
  * burners spawned about 600 particles and played 110 sounds a second (rig, 2026-12-12).
  * <ul>
- * <li>Far: beyond the Create animation distance ({@link CreateAnimationDistance}, default 30 blocks) none of them runs.
+ * <li>Far: beyond the Create animation distance ({@link CreateAnimationDistance}, default 36 blocks) none of them runs.
  * Vanilla adds no particle beyond 32 blocks anyway ({@code LevelRenderer.addParticleInternal}), and the loudest plant
  * sound, the boiler's hiss (candle extinguish, volume up to 1.5), is silent beyond 24 blocks. A burner head that missed
  * ticks chases its angle again from the first tick back in range.</li>
- * <li>Near: the Create Effects Nearby setting ({@link CreateEffectsNearby}, default 10): only the N engines nearest to the
+ * <li>Near: the Create Effects Nearby setting ({@link CreateEffectsNearby}, default 5): only the N engines nearest to the
  * camera run their jets and boiler sounds, and only the N nearest burners their flames and smoke (counted per kind,
  * {@link NearestSources}); All = as Create does it.</li>
  * </ul>

@@ -19,10 +19,10 @@ public final class CreateAnimationDistance {
     private static final Log LOG = new Log("[create animation distance] ");
     /** the saved value that means no limit (the slider's last step, "Unlimited") */
     public static final int UNLIMITED = 1000;
-    /** the slider's steps, in blocks; 30 is the default (Shane, 2026-12-12) */
+    /** the slider's steps, in blocks; 36 is the default (Shane, 2026-12-12 evening; 30 in 0.52.2) */
     public static final int[] STEPS = {8, 12, 16, 20, 24, 30, 36, 48, 64, 96, 128, UNLIMITED};
 
-    public static final SavedNumber SETTING = new SavedNumber(30, STEPS[0], UNLIMITED,
+    public static final SavedNumber SETTING = new SavedNumber(36, STEPS[0], UNLIMITED,
             "haven-compat-create-animation.json", "distance", "Create animation distance", LOG);
 
     private CreateAnimationDistance() {}

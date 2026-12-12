@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * The player's Immersive Portal Rendering setting (Experimental Optimizations), saved on this computer.
  * <ul>
  * <li>Fully immersive (the default from 0.43.1 to 0.49.2): Immersive Portals as configured.</li>
- * <li>Performance mode (the default in 0.43.0, and again since 0.49.3 at 35 blocks, Shane 2026-12-08): the view through a portal within {@link #DISTANCE} blocks of the camera; a portal
+ * <li>Performance mode (the default in 0.43.0, and again since 0.49.3 at 35 blocks, Shane 2026-12-08; 36 since 0.52.4): the view through a portal within {@link #DISTANCE} blocks of the camera; a portal
  *     farther away, and a portal seen through another portal ({@link #nestedNow}), draws {@link PortalPlane} (vanilla's
  *     animated nether portal texture) instead. Immersive Portals' own reduced rendering cuts at a fixed 16 blocks and
  *     draws nothing past it (the pack had it on for a few hours, haven.319, and players saw the frame's back wall).</li>
@@ -31,7 +31,7 @@ public final class PortalView {
             .renamed(Map.of("NORMAL", Level.IMMERSIVE, "FAST", Level.PERFORMANCE));
 
     /** Performance mode: the farthest a portal may be from the camera and still show its view, in blocks. */
-    public static final SavedNumber DISTANCE = new SavedNumber(35, 8, 64,
+    public static final SavedNumber DISTANCE = new SavedNumber(36, 8, 64,
             "haven-compat-portal-distance.json", "portalViewDistance", "Portal view distance", new Log("[portal view] "));
 
     private PortalView() {}

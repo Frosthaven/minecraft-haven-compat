@@ -73,7 +73,7 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   `ContraptionHandler` again: with weak references in its queue this mixin can go.
 - Create Animation Distance (0.52.2, client, `create` / `flywheel`): one player setting on the Haven Performance Compat settings screen,
   under the portal rows (`createdistance/CreateAnimationDistance.SETTING`, a `SavedNumber` in
-  `config/haven-compat-create-animation.json`, key `distance`; slider steps `STEPS` 8 to 128 and Unlimited = 1000; default 30,
+  `config/haven-compat-create-animation.json`, key `distance`; slider steps `STEPS` 8 to 128 and Unlimited = 1000; default 36 since 0.52.4 (30 in 0.52.2),
   Shane 2026-12-12). Other fixes read it through `CreateAnimationDistance.blocks()` / `beyond(level, pos)` (false in any level
   but the player's: portal-seen levels, Ponder, schematics and contraption render levels count as near). Beyond it:
   - `createdistance/CreateFrameVisuals` + `mixin/FlywheelFrameVisualsMixin` (RETURN of Flywheel 1.0.6
@@ -96,7 +96,7 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
     traces rays for every sound within its `max_sound_processing_distance` (512 in the pack), audible or not.
   Create Effects Nearby (second setting, right under the distance; `createdistance/CreateEffectsNearby.SETTING`, a
   `SavedNumber` in `config/haven-compat-create-effects.json`, key `nearest`; steps 3, 5, 10, 15, 20, 30, 50, All = 1000;
-  default 10, Shane 2026-12-12): within the distance only the N steam engines nearest to the camera run `spawnParticles`
+  default 5 since 0.52.4, 10 in 0.52.2; Shane 2026-12-12): within the distance only the N steam engines nearest to the camera run `spawnParticles`
   (jets and the boiler sound queueing; engines that do not queue never reach `SoundPool.playAt`) and only the N nearest
   burners their flames and smoke (`steam/NearestSources`, one set per kind: every source that asked in the last 100 ticks
   is remembered, the set is chosen again each tick, an allowed source counts 1.5 blocks nearer against flicker). Burner
@@ -938,7 +938,7 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
 - `portals/PortalView` (setting in `config/haven-compat-portal-view.json`, volatile, Performance mode (the default since 0.49.3, Shane 2026-12-08; Fully immersive from 0.43.1 to 0.49.2; Performance in 0.43.0) on
   any read error; levels Fully immersive (`IMMERSIVE`), Performance mode (`PERFORMANCE`), Disabled; 0.43.0 renamed
   Normal and Fast, `SavedChoice.renamed` loads a saved `NORMAL`/`FAST` as the new level; the distance slider is
-  `PortalView.DISTANCE`, a `SavedNumber` in `config/haven-compat-portal-distance.json`, default 35 (Shane, 2026-12-08; 24 before 0.49.3), 8 to 64, shown only
+  `PortalView.DISTANCE`, a `SavedNumber` in `config/haven-compat-portal-distance.json`, default 36 since 0.52.4 (35 from 0.49.3, Shane 2026-12-08; 24 before), 8 to 64, shown only
   in Performance mode, saved when let go) + `PortalViewSkipMixin` (Disabled: IP skips every portal view at the HEAD of
   `PortalRenderer.shouldSkipRenderingPortal`; Performance mode at its RETURN: a portal IP would draw while
   `PortalRendering.isRendering()` loses its view and is noted in `PortalView.lostView`, and in the player's own view a
@@ -1289,7 +1289,7 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   `DeployerRenderer.renderItem`, cancellable, require 0): a placed deployer's held item (Create's and Create Encased'
   deployers, both drawn by `DeployerRenderer`) is drawn by its block entity renderer in every frame; Flywheel only
   instances the shaft, pole and hand. Beyond `HeldItemDistance.maxDistance()` (the "Create Animation
-  Distance" setting, `CreateAnimationDistance.blocks()`: default 30, Unlimited draws all) from the block entity dispatcher's camera (each view's own, as vanilla's distance check) the item is
+  Distance" setting, `CreateAnimationDistance.blocks()`: default 36, Unlimited draws all) from the block entity dispatcher's camera (each view's own, as vanilla's distance check) the item is
   not drawn; filter slot and parts unchanged; only in a `ClientLevel` (Ponder, schematics unchanged). Deployers on a moving
   contraption draw no held item in Create 6 (`disableBlockEntityRendering`, `DeployerActorVisual`). 5.8 % of the render
   thread at the shop (28 tree farm deployers holding saplings within 64 blocks, 2 within 30). `[deployer items]` once at

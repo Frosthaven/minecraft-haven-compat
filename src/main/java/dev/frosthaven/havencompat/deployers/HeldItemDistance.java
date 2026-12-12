@@ -30,7 +30,7 @@ public final class HeldItemDistance {
     private HeldItemDistance() {}
 
     /**
-     * The one place every use reads the distance: the player setting "Create Animation Distance" (default 30 blocks;
+     * The one place every use reads the distance: the player setting "Create Animation Distance" (default 36 blocks;
      * Unlimited draws every held item again).
      */
     public static double maxDistance() { return dev.frosthaven.havencompat.createdistance.CreateAnimationDistance.blocks(); }

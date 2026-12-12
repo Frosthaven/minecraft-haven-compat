@@ -12,10 +12,10 @@ import dev.frosthaven.havencompat.settings.SavedNumber;
 public final class CreateEffectsNearby {
     /** the saved value that means All (no nearest rule) */
     public static final int ALL = 1000;
-    /** the slider's steps; 10 is the default (Shane, 2026-12-12) */
+    /** the slider's steps; 5 is the default (Shane, 2026-12-12 evening; 10 in 0.52.2) */
     public static final int[] STEPS = {3, 5, 10, 15, 20, 30, 50, ALL};
 
-    public static final SavedNumber SETTING = new SavedNumber(10, STEPS[0], ALL,
+    public static final SavedNumber SETTING = new SavedNumber(5, STEPS[0], ALL,
             "haven-compat-create-effects.json", "nearest", "Create effects nearby", new Log("[create effects nearby] "));
 
     private CreateEffectsNearby() {}
