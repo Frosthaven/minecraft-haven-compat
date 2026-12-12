@@ -82,6 +82,7 @@ public final class HavenCompat {
         if (net.neoforged.fml.ModList.get().isLoaded("create")) {
             modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, e -> dev.frosthaven.havencompat.deployers.HeldItemDistance.report());
         }
+        modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, e -> dev.frosthaven.havencompat.sounds.FarSounds.report());   /* sounds nobody can hear are not started */
         dev.frosthaven.havencompat.hud.HudPoseGuard.register(NeoForge.EVENT_BUS);
         PortalShaderGuard.register(NeoForge.EVENT_BUS);
         dev.frosthaven.havencompat.portals.WarmQueue.register(NeoForge.EVENT_BUS);

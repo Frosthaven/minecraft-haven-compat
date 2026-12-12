@@ -1285,6 +1285,21 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   deepslate) and an upward one (display mode) at 5, 29, 31 and 40 blocks: the same as 0.52.1 up to 29, items gone at 31.
   An upward deployer used as an item display also loses its item beyond the distance. JFR at the shop: 5.8 % -> 0.5 %.
   Test scenes: a deployer placed by `setblock` needs its item in `Inventory` slot 0 (the server rebuilds `HeldItem`).
+- Far sounds not started (`sounds/FarSounds` + `mixin/FarSoundsMixin`, client, vanilla; INVOKE `calculateVolume` in
+  `SoundEngine.play`, cancellable, `@Local Sound`, require 0): the client started every positional sound it was asked to
+  play, also far beyond hearing (a channel each; `play` waits on the sound thread, where Sound Physics Remastered traces
+  rays for every new sound). At the shop (2026-12-12): about 90 a second `item.bucket.fill` from six Create hose pulleys
+  (x -718, y 63, z 1653 to 1658) 46 to 50 blocks away, server packets that Sound Physics' `sound_distance_allowance` 4.0
+  sends to players up to 64 blocks (vanilla 16; the client's audible range stays 16), plus client-made Create funnel
+  flaps and steam 130 to 144 blocks away. A sound is not started when the listener is beyond `max(volume, 1) x
+  attenuation_distance / attenuation_factor` (what the engine gives OpenAL as the zero-volume distance) plus
+  `MARGIN_BLOCKS` (8). Never filtered: relative or non-attenuated sounds, `TickableSoundInstance` (Create whistles,
+  train loops, anything moving or looping the player may walk into), looping and streamed sounds. So every sound keeps
+  its designed range with no list (whistles 64, trains 128, explosions 16 x volume, thunder at volume 10,000).
+  `[far sounds]` once at the first skip. Measured at the shop: sounds started beyond 32 blocks 110 -> 0 a second, Sound
+  Physics time on the sound thread 16.7 -> 7.8 ms a second; render CPU, fps and client tick unchanged (3.36 / 3.38 ms,
+  228 / 226 fps), 1 % low 83 -> 91 (inside its noise). The pack's Sound Physics config stays: a lower allowance would
+  also shorten server-sent sounds designed to carry at volume 1 (desk bell, `/playsound` of long-range sounds).
 - `mixin/CompatMixinPlugin`: each mixin applies only with all its mods in `LoadingModList` (`MODS_OF`: mixin simple name ->
   mod ids); `postApply` -> `PortalDepth.patched(target)`. The config is `required: false` with `defaultRequire: 1`: a target that moved fails
   that one mixin loudly in the log and the guard takes over.

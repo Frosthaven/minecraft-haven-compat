@@ -57,6 +57,7 @@
     "GuardEndermenListMixin"
   ],
   "client": [
+    "FarSoundsMixin",
     "IronsEquippedMixin",
     "DeployerItemDistanceMixin",
     "StyleHoverMixin",
