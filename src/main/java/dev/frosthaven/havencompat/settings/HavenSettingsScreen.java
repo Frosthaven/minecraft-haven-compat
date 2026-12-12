@@ -12,7 +12,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.ModList;
 
-/** Haven Compat's config screen in the mod list: one row per setting whose mod is installed. */
+/** Haven Performance Compat's config screen in the mod list: one row per setting whose mod is installed. */
 public final class HavenSettingsScreen extends Screen {
     private static final int ROW = 24;
     private final Screen parent;

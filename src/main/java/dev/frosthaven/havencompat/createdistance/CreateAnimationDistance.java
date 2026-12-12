@@ -8,7 +8,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The player setting "Create Animation Distance" (Haven Compat settings screen, under the portal rows; saved as
+ * The player setting "Create Animation Distance" (Haven Performance Compat settings screen, under the portal rows; saved as
  * {@code config/haven-compat-create-animation.json}, key {@code distance}): beyond this many blocks from the camera the
  * client animation work of Create blocks stops (steam engine and burner effects in {@code steam/SteamEffects}, per-frame
  * Flywheel block entity visuals in {@code CreateFrameVisuals}). Plain shaft and cog rotation runs on the GPU and keeps

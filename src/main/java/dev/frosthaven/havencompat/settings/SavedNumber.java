@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import net.neoforged.fml.loading.FMLPaths;
 
 /**
- * One whole number on the Haven Compat settings screen (a slider), saved on this computer as {@code config/<file>} with
+ * One whole number on the Haven Performance Compat settings screen (a slider), saved on this computer as {@code config/<file>} with
  * one key, held between {@code min} and {@code max}. A missing or unreadable file means the default.
  */
 public final class SavedNumber {

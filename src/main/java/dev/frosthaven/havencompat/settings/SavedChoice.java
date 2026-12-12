@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import net.neoforged.fml.loading.FMLPaths;
 
 /**
- * One choice on the Haven Compat settings screen, saved on this computer as {@code config/<file>} with one key. A missing
+ * One choice on the Haven Performance Compat settings screen, saved on this computer as {@code config/<file>} with one key. A missing
  * or unreadable file means the default.
  */
 public final class SavedChoice<E extends Enum<E>> {

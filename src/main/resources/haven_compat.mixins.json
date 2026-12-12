@@ -57,6 +57,8 @@
     "GuardEndermenListMixin"
   ],
   "client": [
+    "IronsEquippedMixin",
+    "DeployerItemDistanceMixin",
     "StyleHoverMixin",
     "OreVeinOverlayMixin",
     "CarriageSnapMixin",
