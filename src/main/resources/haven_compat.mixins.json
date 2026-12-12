@@ -138,6 +138,7 @@
     "JourneyMapIconMixin",
     "JourneyMapIconButtonMixin",
     "JourneyMapSplashMixin",
+    "ContraptionQueueMixin",
     "IpLevelUnloadMixin",
     "PortalViewPlaneMixin",
     "PlayerAnimationDataMixin",

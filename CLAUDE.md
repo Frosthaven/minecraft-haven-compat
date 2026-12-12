@@ -43,6 +43,16 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   and join again, `jcmd <pid> GC.class_histogram`: 3 ClientLevel and 1 LocalPlayer (was 6 and 2). To find a holder:
   `jcmd <pid> GC.heap_dump`, Eclipse MAT `ParseHeapDump.sh <hprof> "-command=path2gc 0x<address> -excludes
   java.lang.ref.WeakReference:referent java.lang.ref.SoftReference:referent" -format=txt -unzip org.eclipse.mat.api:query`.
+- Contraptions behind a portal stay in memory (0.52.1, `leaks/ContraptionQueues` + `mixin/ContraptionQueueMixin`, client, `create`):
+  Create 6.0.10 queues each contraption entity that joins a level (`ContraptionHandler.queuedAdditions`, strong) and empties the
+  queue in `ContraptionHandler.tick`, which the client calls for `Minecraft.level` only. Immersive Portals' other client
+  levels never get that tick: 503 carriage entities for 4 carriages and 552 bearing contraptions for 8 after 3 hours
+  (heap dump 2026-12-12, path `ContraptionHandler.queuedAdditions -> WorldAttached -> list`), about 3 more a minute.
+  The mixin puts such an entity into `loadedContraptions` (weak) at once and prunes that map at 256 entries. Log
+  `[contraption queue]` once. Check: contraptions and a train behind a portal in view for 15 minutes,
+  `jcmd <pid> GC.class_histogram | grep -E 'CarriageContraptionEntity|ControlledContraptionEntity'` at the start and
+  the end (it forces a full collection): the counts stay near the loaded number. After a Create update read
+  `ContraptionHandler` again: with weak references in its queue this mixin can go.
 - Waypoint icons (`journeymap/WaypointIcons`, `mixin/JourneyMapIconMixin` on `TextureCache.getWaypointIcon`'s
   `resolveImage`, `mixin/JourneyMapIconButtonMixin` on `ImageSelectButton.renderWidget`'s `getTexture`): a missing icon
   texture falls back to `journeymap:textures/waypoint/icon/waypoint-icon.png`. Reproduce: a waypoint with icon
