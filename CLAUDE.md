@@ -43,6 +43,21 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   and join again, `jcmd <pid> GC.class_histogram`: 3 ClientLevel and 1 LocalPlayer (was 6 and 2). To find a holder:
   `jcmd <pid> GC.heap_dump`, Eclipse MAT `ParseHeapDump.sh <hprof> "-command=path2gc 0x<address> -excludes
   java.lang.ref.WeakReference:referent java.lang.ref.SoftReference:referent" -format=txt -unzip org.eclipse.mat.api:query`.
+- Levels dropped at a dimension change (0.52.1, `leaks/DeadLevelRefs`, client, `create`; plus `leaks/NtglPlayers`): a
+  teleport by command or waystone makes a new client level and local player; the old ones stayed through static maps
+  (heap dump 2026-12-12, 5 command teleports out and back on 0.52.0: 20 ClientLevel, 11 LocalPlayer, 89 bearing
+  contraptions, 83 Flywheel managers). Holders: Flywheel's `VisualizationManagerImpl.MANAGERS` (a `LevelAttached`, strong
+  keys) has a manager per Create contraption render level (`VirtualRenderWorld`, its `level` field is the real level),
+  removed only at that render level's own unload, which never comes; NTGL's `lastSelectedSlots` (the old player never
+  leaves its level); Immersive Portals' Create train maps (`IPCreateCarriageCrossing.APPROACHES/PORTALS/LAST`,
+  `IPCreateClientCarriageDriver.CLAIMS`, carriage keys for the session, values with a portal or driver entity). On
+  `LevelEvent.Unload` of a client level (vanilla's for the old player level, `LevelUnloads` for Immersive Portals' others)
+  the render levels that wrap it go through Flywheel's own `LevelAttached.invalidateLevel`, the NTGL entries of its
+  players and the IP entries whose entity is in it are removed. Log `[dead level refs]`, `[ntgl players]` once. Still
+  held, not growing: drekki-rancher's `DrekkiIcons.model` (one icon drekki, so one old level and its player). Check:
+  `execute in <other dimension> run tp` out and back 5 times, histogram after each: ClientLevel, LocalPlayer,
+  ControlledContraptionEntity and VisualizationManagerImpl stay flat after the first round (was +3 to +4 levels and +2
+  players a round). After a Flywheel, Create or Immersive Portals update: check the log line still names render levels.
 - Contraptions behind a portal stay in memory (0.52.1, `leaks/ContraptionQueues` + `mixin/ContraptionQueueMixin`, client, `create`):
   Create 6.0.10 queues each contraption entity that joins a level (`ContraptionHandler.queuedAdditions`, strong) and empties the
   queue in `ContraptionHandler.tick`, which the client calls for `Minecraft.level` only. Immersive Portals' other client

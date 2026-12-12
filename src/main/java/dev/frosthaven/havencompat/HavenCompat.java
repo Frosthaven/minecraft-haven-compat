@@ -84,6 +84,7 @@ public final class HavenCompat {
         if (net.neoforged.fml.ModList.get().isLoaded("create") || net.neoforged.fml.ModList.get().isLoaded("sophisticatedcore")) dev.frosthaven.havencompat.contraptions.StorageMenus.register(NeoForge.EVENT_BUS);
         if (net.neoforged.fml.ModList.get().isLoaded("immersive_portals_core")) dev.frosthaven.havencompat.leaks.LevelUnloads.register(NeoForge.EVENT_BUS);
         if (net.neoforged.fml.ModList.get().isLoaded("ntgl")) dev.frosthaven.havencompat.leaks.NtglPlayers.register(NeoForge.EVENT_BUS);
+        if (net.neoforged.fml.ModList.get().isLoaded("create")) dev.frosthaven.havencompat.leaks.DeadLevelRefs.register(NeoForge.EVENT_BUS);
         ServerListSync.register(NeoForge.EVENT_BUS);
         JadeNotch.register(NeoForge.EVENT_BUS);
         dev.frosthaven.havencompat.binder.BinderFix.register(NeoForge.EVENT_BUS);
