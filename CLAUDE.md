@@ -48,7 +48,10 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   queue in `ContraptionHandler.tick`, which the client calls for `Minecraft.level` only. Immersive Portals' other client
   levels never get that tick: 503 carriage entities for 4 carriages and 552 bearing contraptions for 8 after 3 hours
   (heap dump 2026-12-12, path `ContraptionHandler.queuedAdditions -> WorldAttached -> list`), about 3 more a minute.
-  The mixin puts such an entity into `loadedContraptions` (weak) at once and prunes that map at 256 entries. Log
+  The mixin puts such an entity into `loadedContraptions` (weak) at once and prunes that map at 256 entries. "Not ticked"
+  means not the player's level: Immersive Portals sets `Minecraft.level` to the portal's level while it handles that
+  level's packets (`ClientWorldLoader.withSwitchedWorld`), so a `Minecraft.level` test lets every entity through (first
+  build, test 2026-12-12: 40 re-assemblies, 40 more held, no log line). Log
   `[contraption queue]` once. Check: contraptions and a train behind a portal in view for 15 minutes,
   `jcmd <pid> GC.class_histogram | grep -E 'CarriageContraptionEntity|ControlledContraptionEntity'` at the start and
   the end (it forces a full collection): the counts stay near the loaded number. After a Create update read

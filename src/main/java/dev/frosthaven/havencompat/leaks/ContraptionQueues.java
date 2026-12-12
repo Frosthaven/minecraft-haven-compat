@@ -28,7 +28,11 @@ public final class ContraptionQueues {
     /** From the mixin, client only: true when the entity went into the weak map and Create's queue must not get it */
     public static boolean offLevel(Entity entity, Level world) {
         if (!world.isClientSide || !(entity instanceof AbstractContraptionEntity contraption)) return false;
-        if (world == Minecraft.getInstance().level) return false;   // Create's own tick empties this level's queue
+        // Create's own tick empties the queue of the player's level. Not Minecraft.level: Immersive Portals sets that to the
+        // portal's level while it handles that level's packets (ClientWorldLoader.withSwitchedWorld), so it is wrong here.
+        Minecraft mc = Minecraft.getInstance();
+        Level ticked = mc.player != null ? mc.player.level() : mc.level;
+        if (world == ticked) return false;
         Map<Integer, WeakReference<AbstractContraptionEntity>> loaded = ContraptionHandler.loadedContraptions.get(world);
         if (loaded.size() >= PRUNE_AT) {
             loaded.values().removeIf(r -> {
