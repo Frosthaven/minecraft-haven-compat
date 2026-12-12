@@ -94,12 +94,24 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
     (`LevelRenderer.addParticleInternal`); the loudest plant sound (boiler hiss, candle extinguish at volume
     3 / max(2, engines / 6), at most 1.5) is silent beyond 24 blocks. Sounds are the costly part: Sound Physics Remastered
     traces rays for every sound within its `max_sound_processing_distance` (512 in the pack), audible or not.
-  Near (any distance setting): burner particles share `BURNER_BUDGET` (16) spawn calls a tick over all burners (above it each
-  call passes at the rate budget / calls, random, so every burner still flames). Boiler sounds (a hiss and a steam puff per
-  play, both through `SoundPool.playAt` at the engine's position) come only from the `NEAREST_ENGINES` (10, Shane
-  2026-12-12) engines nearest to the camera (`steam/NearestEngines`: every engine that asked in the last 100 ticks is
-  remembered, the set is chosen again each tick, an allowed engine counts 1.5 blocks nearer against flicker); the others
-  reach neither the sound engine nor Sound Physics. Test switches `SteamEffects.budgetOn` / `soundOn` / `nearestOverride` (static, set by reflection).
+  Create Effects Nearby (second setting, right under the distance; `createdistance/CreateEffectsNearby.SETTING`, a
+  `SavedNumber` in `config/haven-compat-create-effects.json`, key `nearest`; steps 3, 5, 10, 15, 20, 30, 50, All = 1000;
+  default 10, Shane 2026-12-12): within the distance only the N steam engines nearest to the camera run `spawnParticles`
+  (jets and the boiler sound queueing; engines that do not queue never reach `SoundPool.playAt`) and only the N nearest
+  burners their flames and smoke (`steam/NearestSources`, one set per kind: every source that asked in the last 100 ticks
+  is remembered, the set is chosen again each tick, an allowed source counts 1.5 blocks nearer against flicker). Burner
+  head animation is not limited (the isolation found it free). Measured beside the plant (3 runs each, one client): All -> 10 -> 3:
+  tick 4.58 -> 4.12 -> 4.19 ms, p95 6.3 -> 5.4 -> 5.6 ms, render CPU 3.18 -> 3.07 -> 2.93 ms, flames 307 -> 65 -> 29 a second,
+  plant sounds 109 -> 22 -> 7 a second. Test switches in `SteamEffects` (`test...Off`,
+  `farEffectsOff`; static, set by reflection, false in play).
+  Cause study (2026-12-12, one switch at a time at the shop): the plant's client tick cost is its boiler sounds, not its
+  particles, heads or visuals: tick 5.75 -> 3.95 ms with only `SoundPool.playAt` off, p95 10.1 -> 5.6 ms. Vanilla
+  `SoundEngine.play` joins `ChannelAccess.createHandle` (the render thread waits for the sound thread), and the sound thread
+  is busy with Sound Physics' ray tracing of the sounds before (`RaycastUtils.rayCast`, in `Channel.play`): 0.15 to 0.22
+  ms per start; the boiler pools start about 11 sounds in one tick. A general guard (at most 4 positional one-shot starts
+  per tick, the rest one or two ticks later, nearest first) was built and measured beside the plant: no gain at Create
+  Effects Nearby 10 (tick 4.12 -> 4.25 ms, noise) and at All it dropped about 20 plant sounds a second, so it was not kept.
+  Not tried: skipping Sound Physics' tracing while the sound thread has a backlog (a hook inside another mod's internals).
   Log `[steam effects]` once at start with the patched classes (a warning names any that are not), `[create animation
   distance]` once at the first paused visual.
   Measured 2026-12-12 (rig ~/.cache/haven-fpstest, Shane's shop 40 blocks from his plant of 54 engines and 55 liquid

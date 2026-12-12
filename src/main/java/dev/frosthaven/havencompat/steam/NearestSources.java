@@ -8,17 +8,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Boiler sounds, nearest first (Shane, 2026-12-12: "closest 10"): only the {@link SteamEffects#NEAREST_ENGINES} steam
- * engines nearest to the listener may play their piston sounds (Create's {@code SoundPool.playAt}, one play is the candle
- * hiss and the steam puff together, at the engine's position). Engines report themselves only on the ticks they queue a
- * sound, in no useful order, so every engine that asked in the last {@link #FORGET_TICKS} ticks is remembered, and once
- * a tick the nearest set is chosen again from all of them. An engine already in the set counts {@link #KEEP_BONUS}
- * blocks nearer, so two engines at almost the same distance do not swap places on every tick. Client thread only.
+ * Nearest sources first (the Create Effects Nearby setting, Shane 2026-12-12: "closest 10"): of one kind of effect source
+ * (steam engines, blaze burners), only the N nearest to the camera run their effects. Sources report themselves when
+ * they would run an effect, in no useful order, so every source that asked in the last {@link #FORGET_TICKS} ticks is
+ * remembered, and once a tick the nearest set is chosen again from all of them. A source already in the set counts
+ * {@link #KEEP_BONUS} blocks nearer, so two sources at almost the same distance do not swap places on every tick.
+ * Client thread only.
  */
-final class NearestEngines {
-    /** an engine that has not asked to play for this many ticks is forgotten (a piston cycle is under a second) */
+final class NearestSources {
+    /** a source that has not asked for this many ticks is forgotten (engines and burners ask every tick while they run) */
     static final int FORGET_TICKS = 100;
-    /** blocks of advantage for an engine already allowed, against flicker at equal distances */
+    /** blocks of advantage for a source already allowed, against flicker at equal distances */
     static final double KEEP_BONUS = 1.5;
 
     private Level level;
@@ -27,8 +27,9 @@ final class NearestEngines {
     private final Long2LongOpenHashMap seen = new Long2LongOpenHashMap();
     private LongOpenHashSet allowed = new LongOpenHashSet();
 
-    /** True when the engine at pos may play now; the camera is the listener. */
+    /** True when the source at pos may run its effect now; nearest &lt;= 0 allows every source. */
     boolean allows(Level l, BlockPos pos, Vec3 camera, int nearest) {
+        if (nearest <= 0) return true;
         long t = l.getGameTime();
         if (l != level) {
             level = l;

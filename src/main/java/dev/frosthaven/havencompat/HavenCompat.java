@@ -103,6 +103,7 @@ public final class HavenCompat {
         dev.frosthaven.havencompat.portals.PortalView.SETTING.load();
         dev.frosthaven.havencompat.portals.PortalView.DISTANCE.load();
         dev.frosthaven.havencompat.createdistance.CreateAnimationDistance.SETTING.load();
+        dev.frosthaven.havencompat.createdistance.CreateEffectsNearby.SETTING.load();
         dev.frosthaven.havencompat.animations.PlayerAnimationData.SETTING.load();
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, (mod, parent) -> new dev.frosthaven.havencompat.settings.HavenSettingsScreen(parent));
         ShaderOptions.apply();   // before Iris loads its pack

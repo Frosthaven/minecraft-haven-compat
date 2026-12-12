@@ -2,7 +2,7 @@ package dev.frosthaven.havencompat.steam;
 
 import dev.frosthaven.havencompat.Log;
 import dev.frosthaven.havencompat.createdistance.CreateAnimationDistance;
-import java.util.concurrent.ThreadLocalRandom;
+import dev.frosthaven.havencompat.createdistance.CreateEffectsNearby;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -17,32 +17,28 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * Vanilla adds no particle beyond 32 blocks anyway ({@code LevelRenderer.addParticleInternal}), and the loudest plant
  * sound, the boiler's hiss (candle extinguish, volume up to 1.5), is silent beyond 24 blocks. A burner head that missed
  * ticks chases its angle again from the first tick back in range.</li>
- * <li>Near: burner particles have a budget of {@link #BURNER_BUDGET} spawn calls a tick over all burners in range, and
- * only the {@link #NEAREST_ENGINES} steam engines nearest to the listener play their boiler sounds; burners: with more in range each one goes through at the rate
- * budget / calls, so every burner still flames and the plant still hisses.</li>
+ * <li>Near: the Create Effects Nearby setting ({@link CreateEffectsNearby}, default 10): only the N engines nearest to the
+ * camera run their jets and boiler sounds, and only the N nearest burners their flames and smoke (counted per kind,
+ * {@link NearestSources}); All = as Create does it.</li>
  * </ul>
  * Only block entities in the player's own level count: a level seen through an Immersive Portals portal keeps all its
  * effects. Ponder and schematic levels are other levels too. Nothing here touches kinetic or synced state.
  */
 public final class SteamEffects {
     private static final Log LOG = new Log("[steam effects] ");
-    /** burner particle calls a tick, over all burners within the distance; 16 = 320 a second, against 1,100 at the plant */
-    public static final int BURNER_BUDGET = 16;
-
     /**
-     * steam engines whose boiler sounds play: the nearest this many to the listener (Shane, 2026-12-12: "closest 10");
-     * the others stay silent and reach neither the sound engine nor Sound Physics Remastered, which traces rays for every
-     * sound it is given. Each play is a candle hiss and a steam puff together (Create's boiler sound pool).
+     * test switches for measuring each part alone (a probe sets them by reflection; all false in play): engine jets
+     * ({@code addParticle} in {@code SteamEngineBlockEntity.spawnParticles}), the engine's sound queueing
+     * ({@code BoilerData.queueSoundOnSide}), boiler sound plays ({@code SoundPool.playAt}), burner particles, burner head
+     * animation; farEffectsOff keeps every effect at any distance while the frame visuals still pause
      */
-    public static final int NEAREST_ENGINES = 10;
+    static volatile boolean testEngineParticlesOff, testEngineSoundQueueOff, testBoilerPlaysOff, testBurnerParticlesOff,
+            testBurnerAnimOff, farEffectsOff;
 
-    /** switches for tests (a probe sets them by reflection); all on in play */
-    static volatile boolean budgetOn = true, soundOn = true;
-    /** test switch: when above 0, used in place of NEAREST_ENGINES */
-    static volatile int nearestOverride;
+    public static boolean testEngineParticlesOff() { return testEngineParticlesOff; }
+    public static boolean testEngineSoundQueueOff() { return testEngineSoundQueueOff; }
 
-    private static final Budget BURNERS = new Budget();
-    private static final NearestEngines ENGINES = new NearestEngines();
+    private static final NearestSources ENGINES = new NearestSources(), BURNERS = new NearestSources();
 
     private SteamEffects() {}
 
@@ -72,57 +68,47 @@ public final class SteamEffects {
             }
             (methods && dev.frosthaven.havencompat.mixin.CompatMixinPlugin.applied(t[0]) ? on : off).add(name);
         }
-        if (!on.isEmpty()) LOG.once("on", "effects off beyond the Create animation distance ({}), budgets a tick: {} burner particle calls,"
-                + " boiler sounds from the nearest {} engines: {}", CreateAnimationDistance.unlimited() ? "unlimited" : CreateAnimationDistance.blocks(), BURNER_BUDGET, NEAREST_ENGINES, on);
+        if (!on.isEmpty()) LOG.once("on", "effects off beyond the Create animation distance ({}); within it only the nearest {} engines and"
+                + " burners run theirs: {}", CreateAnimationDistance.unlimited() ? "unlimited" : CreateAnimationDistance.blocks(),
+                CreateEffectsNearby.nearest() == 0 ? "all" : CreateEffectsNearby.nearest(), on);
         if (!off.isEmpty()) LOG.warnOnce("off", "NOT applied (mod changed?), effects run as before: {}", off);
     }
 
-    /** Engine: true when its jets and sounds are skipped this tick */
+    /** Engine (HEAD of {@code spawnParticles}): true when its jets and sound queueing are skipped this tick */
     public static boolean skipEngine(BlockEntity be) {
-        return far(be);
+        return far(be) || !nearby(ENGINES, be, "engines");
     }
 
     /** Burner head: true when its animation is skipped this tick */
     public static boolean skipBurnerAnimation(BlockEntity be) {
+        if (testBurnerAnimOff) return true;
         return far(be);
     }
 
     /** Burner flames and smoke: true when skipped this tick */
     public static boolean skipBurnerParticles(BlockEntity be) {
-        Level level = be.getLevel();
-        if (far(level, be.getBlockPos())) return true;
-        if (!budgetOn || CreateAnimationDistance.distanceSqr(level, 0, 0, 0) < 0 || BURNERS.pass(level, BURNER_BUDGET)) return false;
-        LOG.once("budget", "burner particles share a budget of {} calls a tick ({} burners in range)", BURNER_BUDGET, BURNERS.last);
-        return true;
+        if (testBurnerParticlesOff) return true;
+        return far(be) || !nearby(BURNERS, be, "burners");
     }
 
-    /** Boiler sound pool (Create's {@code SoundPool.playAt}, pos = the engine): true when this play is skipped */
+    /**
+     * Boiler sound pool (Create's {@code SoundPool.playAt}, pos = the engine): true when this play is skipped. Engines that
+     * are not among the nearest never queue a sound (their {@code spawnParticles} is skipped), so only the distance and the
+     * test switch count here.
+     */
     public static boolean skipBoilerSound(Level level, BlockPos pos) {
-        if (far(level, pos)) return true;
-        if (!soundOn || CreateAnimationDistance.distanceSqr(level, 0, 0, 0) < 0) return false;
-        net.minecraft.world.phys.Vec3 camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        if (ENGINES.allows(level, pos, camera, nearestOverride > 0 ? nearestOverride : NEAREST_ENGINES)) return false;
-        LOG.once("nearest engines", "boiler sounds come from the nearest {} engines ({} engines asked)", NEAREST_ENGINES, ENGINES.remembered());
-        return true;
+        return testBoilerPlaysOff || far(level, pos);
     }
 
-    /** Calls a client tick in one level: each call passes at the rate budget / calls of the previous tick. */
-    static final class Budget {
-        private Level level;
-        private long tick = Long.MIN_VALUE;
-        private int now, last;
-
-        boolean pass(Level l, int budget) {
-            long t = l.getGameTime();
-            if (l != level || t != tick) {
-                last = l == level && t == tick + 1 ? now : 0;
-                level = l;
-                tick = t;
-                now = 0;
-            }
-            now++;
-            return last <= budget || ThreadLocalRandom.current().nextInt(last) < budget;
-        }
+    /** True when be is among the nearest of its kind (or the setting is All, or be is not in the player's level). */
+    private static boolean nearby(NearestSources set, BlockEntity be, String kind) {
+        int n = CreateEffectsNearby.nearest();
+        Level level = be.getLevel();
+        if (n <= 0 || CreateAnimationDistance.distanceSqr(level, 0, 0, 0) < 0) return true;
+        net.minecraft.world.phys.Vec3 camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        if (set.allows(level, be.getBlockPos(), camera, n)) return true;
+        LOG.once("nearby " + kind, "only the nearest {} {} run their effects ({} {} asked)", n, kind, set.remembered(), kind);
+        return false;
     }
 
     private static boolean far(BlockEntity be) {
@@ -130,7 +116,7 @@ public final class SteamEffects {
     }
 
     private static boolean far(Level level, BlockPos pos) {
-        if (!CreateAnimationDistance.beyond(level, pos)) return false;
+        if (farEffectsOff || !CreateAnimationDistance.beyond(level, pos)) return false;
         LOG.once("far", "engine and burner effects beyond {} blocks are skipped", CreateAnimationDistance.blocks());
         return true;
     }

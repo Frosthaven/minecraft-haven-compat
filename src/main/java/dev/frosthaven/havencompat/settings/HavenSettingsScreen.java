@@ -37,6 +37,9 @@ public final class HavenSettingsScreen extends Screen {
             addRenderableWidget(new StepSlider(x, y, dev.frosthaven.havencompat.createdistance.CreateAnimationDistance.SETTING,
                     dev.frosthaven.havencompat.createdistance.CreateAnimationDistance.STEPS, "create_animation_distance"));
             y += ROW;
+            addRenderableWidget(new StepSlider(x, y, dev.frosthaven.havencompat.createdistance.CreateEffectsNearby.SETTING,
+                    dev.frosthaven.havencompat.createdistance.CreateEffectsNearby.STEPS, "create_effects_nearby"));
+            y += ROW;
         }
         if (ModList.get().isLoaded("entity_texture_features")) {
             addRenderableWidget(row(PlayerAnimationData.SETTING, PlayerAnimationData.Level.values(), "player_animation_data", x, y, chosen -> {}));
