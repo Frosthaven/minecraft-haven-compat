@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code mixin/FlywheelFrameVisualsMixin} hands the block entity storage's frame plan this filtered list instead: a block
  * entity visual in the player's level beyond the Create animation distance is left out (its parts stay where they were
  * drawn last; it moves again from the first frame back in range, as its beginFrame computes the pose from the block
- * entity's state). A visual created beyond the distance gets one beginFrame first, so its parts never sit in an unset pose. Entity and effect visuals (contraptions, trains) are never filtered. Rotation of shafts and cogs is
+ * entity's state). A visual created beyond the distance gets one beginFrame first, so its parts never sit in an unset pose. Entity and effect visuals (contraptions, trains) and Flywheel's vanilla visuals (chests, bells) are never filtered. Rotation of shafts and cogs is
  * not frame work (the GPU turns them from a speed) and keeps going.
  */
 public final class CreateFrameVisuals {
@@ -35,7 +35,10 @@ public final class CreateFrameVisuals {
     /**
      * Visuals that draw part of a moving contraption (rope and hose pulleys, elevator pulleys, bearing tops, gantry
      * carriages): the contraption is an entity and keeps moving, so these always run (a frozen rope would not reach a
-     * moving elevator). Matched on the class and its superclasses.
+     * moving elevator). Matched on the class and its superclasses. Flywheel's vanilla visuals (chest and shulker box lids,
+     * bells, minecarts: package {@code dev.engine_room.flywheel.vanilla}, since Flywheel 1.0 the separate mod Vanillin,
+     * {@code dev.engine_room.vanillin}; neither is in the pack on 2026-12-12) always run too: the setting is about Create
+     * machines.
      */
     private static final java.util.Set<String> CONTRAPTION_PARTS = java.util.Set.of(
             "com.simibubi.create.content.contraptions.pulley.AbstractPulleyVisual",
@@ -43,10 +46,14 @@ public final class CreateFrameVisuals {
             "com.simibubi.create.content.contraptions.bearing.BearingVisual",
             "com.simibubi.create.content.contraptions.bearing.StabilizedBearingVisual",
             "com.simibubi.create.content.contraptions.gantry.GantryCarriageVisual");
-    private static final ClassValue<Boolean> FOLLOWS_CONTRAPTION = new ClassValue<>() {
+    private static final String VANILLA_VISUALS = "dev.engine_room.flywheel.vanilla.", VANILLIN_VISUALS = "dev.engine_room.vanillin.";
+    private static final ClassValue<Boolean> ALWAYS_RUNS = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
-            for (Class<?> c = type; c != null; c = c.getSuperclass()) if (CONTRAPTION_PARTS.contains(c.getName())) return true;
+            for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+                if (CONTRAPTION_PARTS.contains(c.getName()) || c.getName().startsWith(VANILLA_VISUALS)
+                        || c.getName().startsWith(VANILLIN_VISUALS)) return true;
+            }
             return false;
         }
     };
@@ -68,7 +75,7 @@ public final class CreateFrameVisuals {
         for (int i = 0; i < visuals.size(); i++) {
             Object v = visuals.get(i);
             boolean keep = true;
-            if (v instanceof FlywheelBlockEntityVisualAccessor a && !FOLLOWS_CONTRAPTION.get(v.getClass())) {
+            if (v instanceof FlywheelBlockEntityVisualAccessor a && !ALWAYS_RUNS.get(v.getClass())) {
                 BlockEntity be = a.haven_compat$blockEntity();
                 BlockPos p = be.getBlockPos();
                 keep = be.getLevel() != level || cam.distanceToSqr(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5) <= max;

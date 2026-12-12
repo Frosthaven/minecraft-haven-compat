@@ -83,7 +83,7 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
     others' moving parts stay in their last pose and move again from the first frame back in range). A visual created beyond
     the distance still gets one first frame (`POSED`), so no part sits in an unset pose. Visuals that draw part of a moving
     contraption always run (`CONTRAPTION_PARTS`: rope, hose and elevator pulleys, bearing tops, gantry carriages), or a
-    frozen rope would not reach a moving elevator. Flywheel's own limiter
+    frozen rope would not reach a moving elevator; Flywheel's vanilla visuals (chest and shulker lids, bells; `dev.engine_room.flywheel.vanilla`, or the Vanillin mod's `dev.engine_room.vanillin`, neither in the pack 2026-12-12) always run too (`ALWAYS_RUNS`). Flywheel's own limiter
     (`limitUpdates`, `BandedPrimeLimiter`: every frame within 45 blocks, then every 2nd, 3rd ... frame) is used only by blaze
     burners in Create 6.0.10, so it does not cover these. Entity visuals (contraptions, trains) are never filtered; shaft and
     cog rotation is GPU work and keeps going. Counters `plans`, `seen`, `run` (static) for a probe.
