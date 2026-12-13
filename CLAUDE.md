@@ -1206,7 +1206,7 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   on such a blueprint (`WindowExtendedBuildTool.handleBlueprint`, the `Tooltip.setText(List)` calls, `@Local` the first
   blueprint) gets the gold line "Haven addition" (`haven_compat.styles.haven_addition`). The mods.toml orders haven-compat
   AFTER structurize, minecolonies, stylecolonies, byzantine and direcolonies so their packs register first.
-  Overlay packs (162 blueprints; each file byte-identical to the approved one in `~/.cache/haven-styles/ours/`):
+  Overlay packs (230 blueprints; each file byte-identical to the approved one in `~/.cache/haven-styles/ours/`):
   - High Magic (Stylecolonies): Chef's Kitchen `craftsmanship/luxury/havenkitchen1..5` (0.50.0).
   - Caledonia (MineColonies): `infrastructure/mineshafts/haven{simple,medium}quarry{1,shaft1}` (0.51.0).
   - Shogun (Byzantine): `fundamentals/resources/havensimplequarry{1,shaft1}` (0.51.0).
@@ -1226,8 +1226,18 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
     for Frontier, Farthest Frontier (Stylecolonies, a new overlay folder), High Magic and Stalactite Caves. High Magic's
     simple quarry is the author's design with a level number and its shaft anchored at the hut; the pack's own broken
     `simplequarry` stays in its list.
+  - 0.54.0, the approved gap buildings (2026-12-13): Simple and Medium Quarry
+    (`infrastructure/mineshafts/haven{simple,medium}quarry{1,shaft1}`) for Urban Birch, Dark Oak Treehouse, Nordic Spruce,
+    Cavern, Incan, Pagoda, Warped Netherlands (MineColonies), Crimson Keep, Tropical, Underwater Base, Aquatica, Hive
+    (Stylecolonies) and 9x9 Strict (DireColonies: ports of 9x9's own two quarries, Mirality's design, the second exception
+    to "strictly 9x9" beside the town hall); Desert Oasis (MineColonies, folder `sandstone`): Medium Quarry, and the pack's
+    own `mediumquarry1` (a 1-block bedrock placeholder) on the same path with only the invisible tag, so survival lists
+    ours alone; Steampunk (Stylecolonies): Simple Quarry; Gatehouse levels 1 to 3 for Nile (`military/barracks`), Antique
+    and Frontier (`military`), `havengatehouse1..3`. Each quarry passed a real-builder colony session (haven-styles
+    `batches/batch6..11`); Tropical needs the Build Tool at the water line in 3 rows of water; Nether placement needs
+    `quarry/QuarryStageEnd` (0.53.1).
   Shaft blueprints carry Structurize's invisible tag: listed in creative only (`BlueprintTagUtils.isInvisible`).
-  After a MineColonies, Stylecolonies, Byzantine or Structurize update: `[style overlays]` in latest.log names all 13
+  After a MineColonies, Stylecolonies, Byzantine or Structurize update: `[style overlays]` in latest.log names all 28
   packs with their counts and no WARN; a pack renamed or a folder moved upstream leaves our files unmerged or in the
   wrong folder (Build Tool: each building in its pack and folder, hover "Haven addition"); for Frontier, compare the
   pack's new `shepherd4/5` with ours (an upstream fix makes our copies unneeded; a changed hut layout needs a new copy).
