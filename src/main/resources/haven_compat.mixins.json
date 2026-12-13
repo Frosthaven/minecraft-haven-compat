@@ -54,7 +54,8 @@
     "ZeroMoveCollideMixin",
     "DecoContainerAxisMixin",
     "GuardEndermenTargetMixin",
-    "GuardEndermenListMixin"
+    "GuardEndermenListMixin",
+    "QuarryStageEndMixin"
   ],
   "client": [
     "FarSoundsMixin",

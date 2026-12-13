@@ -1277,6 +1277,15 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   click on Unprovoked and on Hostile changes the server's list, reopened and reloaded windows show it. Not tested: a mixed
   client/server pair, the gatehouse and stable (same module), a live enderman with AI. After a MineColonies update: `[guard endermen]` says applied, the mob list of a guard
   tower shows both rows, and a calm enderman next to a guard tower stays alive.
+- Quarries in the Nether and the End (`quarry/QuarryStageEnd` + `mixin/QuarryStageEndMixin`, server, `minecolonies`;
+  0.53.1, 2026-12-13, found by the gap-buildings Nether test). MineColonies 1.1.1368's `EntityAIQuarrier.goToNextStage`
+  ends the quarry when it enters CLEAR and `result.getBlockResult().getWorldPos().getY() <= level.getMinBuildHeight()`.
+  A stage that ends with nothing to do reports Structurize's `NULL_POS` (-1, -1, -1) (`StructurePlacer.executeStructureStep`,
+  AT_END, after `iterator.reset()`), not a world position: -1 > -64 in the Overworld, so the quarry goes on; -1 <= 0 in
+  the Nether and the End, so a quarry whose first stages had no work (our gap quarries: the surface build already dug the
+  pit top) ended at once with nothing dug. `@ModifyExpressionValue` on the method's one `getWorldPos()` call: the marker
+  reads as y `Integer.MAX_VALUE`, a real y is unchanged (Overworld effect unchanged). `[nether quarry]` once at the first
+  marker. After a MineColonies update: the mixin still applies (require 1) and a quarry of ours digs in the Nether.
 - Iron's ring check once per frame (`spells/EquippedLookups` + `mixin/IronsEquippedMixin`, client, `irons_spellbooks` +
   `curios`; HEAD and RETURN of `CurioBaseItem.isEquippedBy(LivingEntity)`, require 0): Iron's Spellbooks 3.16.3's
   `EntityMixin` asks on every `Entity.isInvisibleTo(player)` whether the viewer wears the Ring of Visibility; JourneyMap's
