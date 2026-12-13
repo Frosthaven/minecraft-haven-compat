@@ -1206,7 +1206,7 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   on such a blueprint (`WindowExtendedBuildTool.handleBlueprint`, the `Tooltip.setText(List)` calls, `@Local` the first
   blueprint) gets the gold line "Haven addition" (`haven_compat.styles.haven_addition`). The mods.toml orders haven-compat
   AFTER structurize, minecolonies, stylecolonies, byzantine and direcolonies so their packs register first.
-  Overlay packs (81 blueprints; each file byte-identical to the approved one in `~/.cache/haven-styles/ours/`):
+  Overlay packs (162 blueprints; each file byte-identical to the approved one in `~/.cache/haven-styles/ours/`):
   - High Magic (Stylecolonies): Chef's Kitchen `craftsmanship/luxury/havenkitchen1..5` (0.50.0).
   - Caledonia (MineColonies): `infrastructure/mineshafts/haven{simple,medium}quarry{1,shaft1}` (0.51.0).
   - Shogun (Byzantine): `fundamentals/resources/havensimplequarry{1,shaft1}` (0.51.0).
@@ -1218,8 +1218,16 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
     `agriculture/{husbandry,horticulture}/shepherd4,5` under the pack's own names, so ours replace its files (the
     Shepherd's Hut for levels 4 and 5) and get no "Haven addition" hover; `[style overlays]` counts distinct file names,
     so Frontier logs 2 for its 4 files.
+  - 0.53.0, the approved gap buildings: Nile (Byzantine), levels 1 to 5 each: Barracks and Barracks Tower, Combat Academy
+    (`military/barracks/haven{barracks,barrackstower,combatacademy}1..5`), Nether Worker, Mystical Site, Enchanter
+    (`mystic/haven{netherworker,mysticalsite,enchanter}1..5`), Blacksmith, Mechanic, Smeltery
+    (`craftsmanship/metallurgy`), Glassblower (`craftsmanship/luxury`), Chicken Herder, Rabbit Hutch, Beekeeper
+    (`agriculture/husbandry`); Simple and Medium Quarry (`infrastructure/mineshafts/haven{simple,medium}quarry{1,shaft1}`)
+    for Frontier, Farthest Frontier (Stylecolonies, a new overlay folder), High Magic and Stalactite Caves. High Magic's
+    simple quarry is the author's design with a level number and its shaft anchored at the hut; the pack's own broken
+    `simplequarry` stays in its list.
   Shaft blueprints carry Structurize's invisible tag: listed in creative only (`BlueprintTagUtils.isInvisible`).
-  After a MineColonies, Stylecolonies, Byzantine or Structurize update: `[style overlays]` in latest.log names all 11
+  After a MineColonies, Stylecolonies, Byzantine or Structurize update: `[style overlays]` in latest.log names all 13
   packs with their counts and no WARN; a pack renamed or a folder moved upstream leaves our files unmerged or in the
   wrong folder (Build Tool: each building in its pack and folder, hover "Haven addition"); for Frontier, compare the
   pack's new `shepherd4/5` with ours (an upstream fix makes our copies unneeded; a changed hut layout needs a new copy).
