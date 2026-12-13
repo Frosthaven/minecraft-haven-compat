@@ -1287,6 +1287,32 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   click on Unprovoked and on Hostile changes the server's list, reopened and reloaded windows show it. Not tested: a mixed
   client/server pair, the gatehouse and stable (same module), a live enderman with AI. After a MineColonies update: `[guard endermen]` says applied, the mob list of a guard
   tower shows both rows, and a calm enderman next to a guard tower stays alive.
+- Town Hall events list (`colonyevents/EventRows` + `EventText` (pure, unit tested) + `mixin/ColonyEventRowMixin`, client,
+  `minecolonies` + `blockui`; 0.54.1, 2026-12-13; a player report: "Citizen was slain by / Belle W. Gooder" read as if
+  Belle were the killer). MineColonies 1.1.1368's info page (`townhall/layoutinfo.xml`, list `eventsList`) shows each event
+  in three one-line texts, `action` 135, `name` 135, `pos` 110 wide (the `addfakeplayer` button beside it is always hidden),
+  filled by `WindowInfoPage$1.updateElement`: `action` = `getName()` ("Citizen Born", "Building Upgraded" ...; a death: its
+  cause), `name` = the citizen's name or the building's name key + " " + level, `pos` = "x y z". Nine types are registered
+  (`ModColonyEventDescriptionTypeInitializer`): citizen born, spawned, grown up, died, visitor spawned; building built,
+  upgraded, repaired, deconstructed. BlockUI cut every longer text at the box edge, silently. TAIL of `updateElement`
+  (`@Local IColonyEventDescription`): every line wider than its box shrinks (BlockUI `setTextScale`) down to
+  `EventText.MIN_SCALE` (0.6); below that it ends with "..."; the row (the entry's box) gets a tooltip with every line in full
+  (MineColonies' own tooltip on a building's `name` text is removed, the row's shows it). A death reads "<name> died" /
+  "Slain by Bamboo Creeper" (the cause without "Citizen " / "Citizen was ", first letter upper case; a cause without "Citizen"
+  unchanged), hover "<name> was slain by Bamboo Creeper" (`haven_compat.colony_events.*`). The cause is the server's death
+  message with the citizen's display name replaced by "Citizen" (`EntityCitizen.die`), in the server's language. Rows are
+  reused for other events: every line gets its scale set on every update. Nothing saved or sent changes. `[colony events]`
+  once at the first row. BlockUI lays a line out in `(int) (width / scale)` font pixels: the scale leaves one pixel to spare
+  (the exact ratio dropped the last word, "died", of a 213 px name).
+  Longest real texts (measured 2026-12-13 with the game's font, candidates from the pack's 384 jars; box 135 / 110 px):
+  citizen name 189 px ("Dearbhfhorghaill Mac Giolla Mhochuda", Irish names file; + " died" 213 px), building 117 px
+  ("Alchemist Laboratory 5"), decoration 219 px ("Imperial_aquatic_plant_cultivation_facility 1", the blueprint file name,
+  `WordUtils.capitalizeFully` keeps the underscores), action 115 px ("Building Deconstructed"), death cause up to 630 px (an
+  add-on's death message; mob kill with a held item 575 px), position "-29999984 -64 -29999984" 134 px (world border).
+  Test (hidden client, `~/.cache/haven-styles` rig, test mod `testmod-de` op `DeOps`: real deaths through `EntityCitizen.die`
+  by a creeper named "Bamboo Creeper", fire and a player, plus injected events of all nine types with the longest real and
+  artificial over-long texts; each row logs what BlockUI laid out against the full text). After a MineColonies or BlockUI
+  update: the layout ids `action`, `name`, `pos`, the `@Local` event in `updateElement`, `[colony events]` in latest.log.
 - Quarries in the Nether and the End (`quarry/QuarryStageEnd` + `mixin/QuarryStageEndMixin`, server, `minecolonies`;
   0.53.1, 2026-12-13, found by the gap-buildings Nether test). MineColonies 1.1.1368's `EntityAIQuarrier.goToNextStage`
   ends the quarry when it enters CLEAR and `result.getBlockResult().getWorldPos().getY() <= level.getMinBuildHeight()`.

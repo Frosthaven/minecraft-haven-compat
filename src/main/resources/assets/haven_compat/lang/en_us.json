@@ -81,5 +81,8 @@
   "block.haven_compat.copper_waystone": "Copper Waystone",
   "haven_compat.styles.haven_addition": "Haven addition",
   "haven_compat.guard_endermen.hostile": "Enderman (Hostile)",
-  "haven_compat.guard_endermen.unprovoked": "Enderman (Unprovoked)"
+  "haven_compat.guard_endermen.unprovoked": "Enderman (Unprovoked)",
+  "haven_compat.colony_events.died": "%s died",
+  "haven_compat.colony_events.death_sentence": "%s %s",
+  "haven_compat.colony_events.death_other": "%s: %s"
 }

@@ -168,6 +168,7 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
             Map.entry("GuardEndermenWindowMixin", List.of("minecolonies")),
             Map.entry("GuardEndermenRowMixin", List.of("minecolonies")),
             Map.entry("QuarryStageEndMixin", List.of("minecolonies")),
+            Map.entry("ColonyEventRowMixin", List.of("minecolonies", "blockui")),
             Map.entry("FarSoundsMixin", List.of()),
             Map.entry("IronsEquippedMixin", List.of("irons_spellbooks", "curios")),
             Map.entry("DeployerItemDistanceMixin", List.of("create")));
