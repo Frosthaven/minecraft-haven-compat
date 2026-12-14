@@ -1322,6 +1322,55 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   pit top) ended at once with nothing dug. `@ModifyExpressionValue` on the method's one `getWorldPos()` call: the marker
   reads as y `Integer.MAX_VALUE`, a real y is unchanged (Overworld effect unchanged). `[nether quarry]` once at the first
   marker. After a MineColonies update: the mixin still applies (require 1) and a quarry of ours digs in the Nether.
+- Dining Hall dead ends say why (`colonyfood/CitizenFood` + `mixin/CitizenFoodMixin`, server, `minecolonies`; 2026-12-13, a
+  player's colony: hall level 1, no cook, Menu = lamb stew only and none in stock, hut full of carrots; every citizen at
+  saturation 0, both builders a whole day at the hall, food handed to them not eaten). MineColonies 1.1.1368's
+  `EntityAIEatTask`: a hungry citizen first eats any carried food with no Menu (`restaurant` null); with none it picks a hall
+  (`BuildingCook`) and from then on `hasFood()` passes that hall's `RestaurantMenuModule.getMenu()` to
+  `FoodUtils.getBestFoodForCitizen` (carried food off the Menu is skipped) and `getFoodYourself` takes only Menu food from the
+  hall's racks; `restaurant` is cleared only in `reset()` and the task ends only at saturation 60, so an empty or unstocked Menu
+  is a loop (GO_TO_EAT_POS / GET_FOOD_YOURSELF / WAIT_FOR_FOOD) for ever. A new hall's Menu is empty (nothing adds a default);
+  the only Menu message is the cook's own `furnaceuser.nofood` (no cook, no message). MineColonies' hint for carried food
+  (`ai.betterfood`) never shows: its validator `CitizenData.needsBetterFood` tests one predicate twice (`bad != -1 && good == -1`),
+  always false, and `triggerInteraction` drops an invalid interaction. Thresholds (CitizenConstants and the AI): a citizen goes
+  to eat at saturation <= 2.5 (or < 6 with health < 6), LOW_SATURATION 6, AVERAGE 10, full 60; at 0 it is slowed
+  (`EntityCitizen.updateHealing`). Fix, chat lines only (the maintainer's decision, 2026-12-13: eating stays exactly as
+  MineColonies made it; an earlier version that let a starving citizen eat carried off-Menu food was removed): both hooks
+  return MineColonies' own value unchanged. `@ModifyExpressionValue` on `hasFood`'s `getBestFoodForCitizen` returns `found`
+  as it came and, when it is -1 with a hall chosen and the citizen carries food it could eat (`canEat`), raises
+  `haven_compat.citizen_food.off_menu` (IMPORTANT). `@WrapOperation` on `getFoodYourself`'s `checkForFoodInBuilding` returns
+  the original call's result and, when it is null, raises `menu_empty` or `menu_unstocked` (BLOCKING). Each line names the
+  player's action (Menu tab, stock a Menu food). Our three StandardInteractions have validators registered at common setup
+  (`InteractionValidatorRegistry.registerStandardPredicate`; without one MineColonies drops the line): saturation < 10, the
+  hall the eat task picks (best `BuildingCook` from the work building, else the citizen) still in that state, so a line clears
+  when the Menu is filled, a Menu food is in stock, or the citizen is fed. Lines show in every place MineColonies shows a
+  BLOCKING line: the citizen's chat window, the red blocking icon over its head and its marker on the Town Hall's colony map
+  (tooltip text; the map needs a filled map in the Town Hall). 1.1.1368 has no Town Hall alert list: only
+  `WindowInteraction`, `WindowColonyMap` and `ColonyMapDecorator` read interactions. `[citizen food]`: "patch applied" at
+  setup, once per message kind. Tested 2026-12-13 on the RTX 4090 (rig, test mod ops `cf_*`): a builder at saturation 0, no
+  cook, handed 16 carrots at the hall kept all 16 for 5,400 ticks (MineColonies behavior) with `menu_empty` + `off_menu`; with
+  lamb stew on the Menu `menu_empty` cleared and `menu_unstocked` came; with carrot added to the Menu both lines cleared and
+  he ate (saturation 0 -> 46.6) and left the hall; a hall with a cook, bread on the Menu and in stock fed a hungry citizen
+  (1.7 -> 51) as before. After a MineColonies update: the `[citizen food]` patch line, and the eat task's `hasFood` /
+  `getFoodYourself` call sites (both mixins require 1).
+- Builder's Required Resources after a load (`builderres/BuilderResources` + `mixin/BuilderResourcesMixin` +
+  `mixin/BuilderStageMixin`, server, `minecolonies`; 2026-12-13, a player: the page empty with "Step 0/6" after every login
+  until the builder recounted). MineColonies 1.1.1368's `BuildingResourcesModule.serializeNBT` saves only `totalStages` /
+  `currStage`, never `neededResources`, so after a load the list is empty until the builder's AI loads its blueprint again;
+  that load (`AbstractEntityAIStructure.loadStructure`) calls `setTotalStages(n)`, which sets the step to 0, then moves the
+  structure handler to its saved stage without moving the step, so the page reads "Step 0/n" until the next stage. Fix: the
+  list is written to and read from the module's NBT (`havenNeeded`: one stack and its amount per entry; request buckets are
+  not saved, the builder makes them again as before), and `BuildingStructureHandler.setStage` RETURN sets the step to the
+  handler's stage index (the quarry counts its stages its own way and is skipped). `[builder resources]`: "patch applied",
+  once when a list comes back from a load, once when a step is corrected. Tested 2026-12-13 (rig, ops `cf_res` /
+  `cf_open_res`): without the fix the page was empty at load and 30 s later, then "Step 0/5" at stage DECORATE (index 4); with
+  it the page showed its 3 rows and "Step 4/5" at load and kept 4 after the builder resumed, and the build (a residence 1 > 2)
+  then finished from the builder's racks. With a warehouse and a courier (builder racks empty, 22 types / 594 items in the
+  warehouse, saved mid-build with 7 Stack + 7 Delivery requests open): after the reload the list came back (22 materials),
+  the same 7 + 7 requests with the same ids, no item asked twice at any check, the courier kept delivering, the list
+  counted down 594 -> 41, and after a second reload the residence finished. The player-handed path (items put into the
+  builder's hut, a courier hut 1 > 2, saved mid-build): the list came back (9 materials) and the hut reached level 2. After a
+  MineColonies update: the patch line, the module's NBT keys, and the step on the page after a login.
 - Iron's ring check once per frame (`spells/EquippedLookups` + `mixin/IronsEquippedMixin`, client, `irons_spellbooks` +
   `curios`; HEAD and RETURN of `CurioBaseItem.isEquippedBy(LivingEntity)`, require 0): Iron's Spellbooks 3.16.3's
   `EntityMixin` asks on every `Entity.isInvisibleTo(player)` whether the viewer wears the Ring of Visibility; JourneyMap's

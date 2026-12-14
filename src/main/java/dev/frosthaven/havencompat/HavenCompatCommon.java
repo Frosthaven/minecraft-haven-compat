@@ -19,6 +19,10 @@ import net.neoforged.fml.common.Mod;
  *    Repository for the Repository Catalog ({@code RepositoryUpgrade}), with both mods loaded.
  *  - {@code guards}: MineColonies guard mob lists get Enderman (Hostile) and Enderman (Unprovoked); calm endermen are
  *    attacked only with Unprovoked on ({@code GuardEndermen}), with MineColonies loaded.
+ *  - {@code colonyfood}: a MineColonies Dining Hall that feeds no one says why and what to do in the citizen's chat; eating is
+ *    unchanged ({@code CitizenFood}), with MineColonies loaded.
+ *  - {@code builderres}: a MineColonies builder hut's Required Resources list survives a load and its step follows the
+ *    builder's stage ({@code BuilderResources}), with MineColonies loaded.
  *  - {@code copperchest}: Haven Backports' Copper Chest as a look of Sophisticated Storage's chests: tier upgrades work on
  *    it and the chest keeps aging, waxing and scraping ({@code CopperLook}), with both mods loaded.
  */
@@ -46,6 +50,12 @@ public final class HavenCompatCommon {
         if (ModList.get().isLoaded("minecolonies"))   /* the [guard endermen] line: are the mixins in place */
             modBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, e -> dev.frosthaven.havencompat.guards.GuardEndermen.report(
                     net.neoforged.fml.loading.FMLEnvironment.dist.isClient()));
+        if (ModList.get().isLoaded("minecolonies"))   /* a Dining Hall's dead ends say why in the citizen's chat */
+            modBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class,
+                    e -> e.enqueueWork(() -> {
+                        dev.frosthaven.havencompat.colonyfood.CitizenFood.register();
+                        dev.frosthaven.havencompat.builderres.BuilderResources.report();   /* [builder resources]: list saved, step follows the stage */
+                    }));
         if (ModList.get().isLoaded("waystones")) {
             dev.frosthaven.havencompat.waystones.CreateWaystones.register(modBus);
         }

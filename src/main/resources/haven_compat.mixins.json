@@ -55,7 +55,10 @@
     "DecoContainerAxisMixin",
     "GuardEndermenTargetMixin",
     "GuardEndermenListMixin",
-    "QuarryStageEndMixin"
+    "QuarryStageEndMixin",
+    "CitizenFoodMixin",
+    "BuilderResourcesMixin",
+    "BuilderStageMixin"
   ],
   "client": [
     "FarSoundsMixin",

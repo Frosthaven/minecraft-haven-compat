@@ -84,5 +84,8 @@
   "haven_compat.guard_endermen.unprovoked": "Enderman (Unprovoked)",
   "haven_compat.colony_events.died": "%s died",
   "haven_compat.colony_events.death_sentence": "%s %s",
-  "haven_compat.colony_events.death_other": "%s: %s"
+  "haven_compat.colony_events.death_other": "%s: %s",
+  "haven_compat.citizen_food.menu_empty": "The Dining Hall's Menu is empty. Add the foods you stock in its Menu tab.",
+  "haven_compat.citizen_food.menu_unstocked": "The Dining Hall has no Menu food in stock. Stock a Menu food, or add the food it has in its Menu tab.",
+  "haven_compat.citizen_food.off_menu": "The food I carry is not on the Dining Hall's Menu. Add it in the Menu tab, or stock a Menu food."
 }
