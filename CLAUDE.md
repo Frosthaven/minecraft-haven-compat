@@ -1206,7 +1206,7 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   on such a blueprint (`WindowExtendedBuildTool.handleBlueprint`, the `Tooltip.setText(List)` calls, `@Local` the first
   blueprint) gets the gold line "Haven addition" (`haven_compat.styles.haven_addition`). The mods.toml orders haven-compat
   AFTER structurize, minecolonies, stylecolonies, byzantine and direcolonies so their packs register first.
-  Overlay packs (230 blueprints; each file byte-identical to the approved one in `~/.cache/haven-styles/ours/`):
+  Overlay packs (266 blueprints; each file byte-identical to the approved one in `~/.cache/haven-styles/ours/`):
   - High Magic (Stylecolonies): Chef's Kitchen `craftsmanship/luxury/havenkitchen1..5` (0.50.0).
   - Caledonia (MineColonies): `infrastructure/mineshafts/haven{simple,medium}quarry{1,shaft1}` (0.51.0).
   - Shogun (Byzantine): `fundamentals/resources/havensimplequarry{1,shaft1}` (0.51.0).
@@ -1236,8 +1236,14 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
     and Frontier (`military`), `havengatehouse1..3`. Each quarry passed a real-builder colony session (haven-styles
     `batches/batch6..11`); Tropical needs the Build Tool at the water line in 3 rows of water; Nether placement needs
     `quarry/QuarryStageEnd` (0.53.1).
+  - 0.55.0, the approved gatehouses (2026-12-13), levels 1 to 3, `havengatehouse1..3` in `military` unless named: 9x9 and
+    9x9 Strict (DireColonies; the same bytes; `9x9` is a new overlay folder), Steampunk, High Magic, Byzantine_for_1.20
+    (Byzantine, `military/barracks`, a new overlay folder), Shogun (`military/castle`), Lost Mesa City, Crimson Keep
+    (`keep/hut`), Stalactite Caves, Warped Netherlands, Tropical, Underwater Base (haven-styles `batches/gatehouses-g2..g4`).
+    Crimson Keep and Warped Netherlands level 3 need the gate fix below (`gatebuilds/GateBuilds`) in the same jar: without
+    it their builder stalls at the gate swap.
   Shaft blueprints carry Structurize's invisible tag: listed in creative only (`BlueprintTagUtils.isInvisible`).
-  After a MineColonies, Stylecolonies, Byzantine or Structurize update: `[style overlays]` in latest.log names all 28
+  After a MineColonies, Stylecolonies, Byzantine or Structurize update: `[style overlays]` in latest.log names all 30
   packs with their counts and no WARN; a pack renamed or a folder moved upstream leaves our files unmerged or in the
   wrong folder (Build Tool: each building in its pack and folder, hover "Haven addition"); for Frontier, compare the
   pack's new `shepherd4/5` with ours (an upstream fix makes our copies unneeded; a changed hut layout needs a new copy).
@@ -1394,6 +1400,9 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   all stalled (Birch on a half-built gate, the others on this walk); Medieval Oak stalled in every run. Now a builder that
   came no closer to its stand position (by 0.5 blocks) for 100 walk calls counts as arrived when it is within 4 blocks of
   the stand position (MineColonies' own walk distance) or 5 blocks across from the next block. `[builder walk]` once.
+  A builder idle at his hut (BUILDING_STEP or IDLE, progress frozen, no requests): check sickness and hunger
+  (`getCitizenDiseaseHandler().isSick()`, saturation, citizen AI state) before you call it a stall. Without a hospital,
+  MineColonies keeps a sick citizen off work until it holds the cure items. Test colonies need a hospital, or sickness off.
 - Iron's ring check once per frame (`spells/EquippedLookups` + `mixin/IronsEquippedMixin`, client, `irons_spellbooks` +
   `curios`; HEAD and RETURN of `CurioBaseItem.isEquippedBy(LivingEntity)`, require 0): Iron's Spellbooks 3.16.3's
   `EntityMixin` asks on every `Entity.isInvisibleTo(player)` whether the viewer wears the Ring of Visibility; JourneyMap's
