@@ -1371,6 +1371,29 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   counted down 594 -> 41, and after a second reload the residence finished. The player-handed path (items put into the
   builder's hut, a courier hut 1 > 2, saved mid-build): the list came back (9 materials) and the hut reached level 2. After a
   MineColonies update: the patch line, the module's NBT keys, and the step on the page after a login.
+- Builders at half-built gates (`gatebuilds/GateBuilds` + `mixin/GateBuildWalkMixin` + `mixin/GateBuildStandAccessor`, server,
+  `minecolonies`; 2026-12-13, found by the gatehouse batches: Crimson Keep and Warped Netherlands upgrades that never ended).
+  MineColonies 1.1.1368's builder places only after it reaches its stand position (`workFrom`, the end of a path chosen
+  near the next block; `EntityAIStructureBuilder.walkToConstructionSite`). Its pathfinder takes gate cells as doors. A
+  gate's top cell never opens: `AbstractBlockGate.toggleGate` writes `open` on every cell but the top one of each column
+  (the top cell gets `hinge=right` as its "open" mark) and `getCollisionShape` reads `open`. While an upgrade places a gate
+  or swaps wood for iron bottom-up, a column is 1 or 2 cells high (or iron under wood), so its top cell is solid at body
+  height. With the stand position inside that gate or behind it, the builder pushed against it for good (navigation never
+  done; 19,000 to 60,000 failed walks per stall; the cell states G3 saw, `open=true` under `hinge=right`, come from door
+  toggles and are not the cause: no gate placement ever failed). Now the builder counts as arrived when its stand position
+  is inside a gate and it stands beside that cell (2.5 blocks), or when a gate is within 2 blocks of it and it is within
+  5 blocks across of the next block (the builder's own reach rule). `[gate builds]` once per form. Test rig (styles
+  rig, `testmod-gate`, `batches/gatefix/gate_colony.py`): one builder per gatehouse, disturbances during every stage
+  (MineColonies' own door toggle, a player use, a redstone block, and "trap": the stand position set to a solid gate
+  cell). After a MineColonies update: the mixin still applies (require 1) and a gatehouse builds 1 -> 3.
+- Builders whose walk never ends (`gatebuilds/BuilderWalk`, in the same `GateBuildWalkMixin`; 2026-12-13). The builder's
+  walk counts only once its navigation is done (`EntityNavigationUtils.walkToPos`). A stand position with no head room
+  (a 1-high gap between two slabs, a ladder's top) gives a path whose last steps it cannot take: status
+  IN_PROGRESS_FOLLOWING for good, the builder 1.4 to 2.4 blocks from it, often on a ladder bobbing up and down. Measured
+  without Haven Compat and without any disturbance: the stock Medieval Spruce, Birch, Dark Oak and Caledonia gatehouses
+  all stalled (Birch on a half-built gate, the others on this walk); Medieval Oak stalled in every run. Now a builder that
+  came no closer to its stand position (by 0.5 blocks) for 100 walk calls counts as arrived when it is within 4 blocks of
+  the stand position (MineColonies' own walk distance) or 5 blocks across from the next block. `[builder walk]` once.
 - Iron's ring check once per frame (`spells/EquippedLookups` + `mixin/IronsEquippedMixin`, client, `irons_spellbooks` +
   `curios`; HEAD and RETURN of `CurioBaseItem.isEquippedBy(LivingEntity)`, require 0): Iron's Spellbooks 3.16.3's
   `EntityMixin` asks on every `Entity.isInvisibleTo(player)` whether the viewer wears the Ring of Visibility; JourneyMap's

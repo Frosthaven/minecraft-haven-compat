@@ -58,7 +58,9 @@
     "QuarryStageEndMixin",
     "CitizenFoodMixin",
     "BuilderResourcesMixin",
-    "BuilderStageMixin"
+    "BuilderStageMixin",
+    "GateBuildWalkMixin",
+    "GateBuildStandAccessor"
   ],
   "client": [
     "FarSoundsMixin",
