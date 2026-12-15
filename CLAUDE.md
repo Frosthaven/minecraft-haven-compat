@@ -921,7 +921,24 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   (last hotbar slot + 16 + 8 px; pure math `spot`/`close` unit tested: a vanilla screen gives TrashSlot's own default);
   within 2 px of the default the default stays (vanilla chests, AE2: there TrashSlot draws the slot as a tab of the
   box). Pack key `trashSlot.positions` (id -> `[x, y]`, TrashSlot's units, ids = keys of `TrashSlotSaveState.json`)
-  wins, unused so far. Applied only while the settings hold the layout's `getDefaultSlotX/Y` (a dragged slot stays).
+  wins, unused so far. Screens of several sizes under one id (id = screen class name, '.' -> '/'; MineColonies
+  `WindowRack` 3 to 8 rows and wider past 72 slots, `WindowBuildingInventory`, `WindowCitizenInventory`; AE2
+  `MEStorageScreen` per terminal style; Mekanism `GuiFactory` tiers; vanilla `ContainerScreen` 1-3 rows and
+  `ContainerScreen_large` 4-6 rows, TrashSlot's `ChestContainerLayout` splitting at 63 menu slots; Sophisticated
+  Storage/Backpacks ids carry the size, `sophisticated_chest_54_0`, so they do not share): TrashSlot keeps one
+  spot per id from the box centre, so 0.55.0 left a 3-row rack's spot on a 6-row rack, 27 px too high over the hotbar
+  (2026-12-14). Since 0.55.1 (`trash/TrashPlacement`, pure math unit tested) the slot is placed at every open with its
+  offset from the flush spot kept (zero unless dragged). The flush spot that goes with TrashSlot's saved spot (`ref`)
+  is held per id for the session and in `haven/trashslot-spots.json` (`TrashSpotRecord`, written at RETURN of
+  `TrashSlotSaveState.save`, the only time TrashSlot writes its file: drag release, hint, toggle key; an entry counts
+  only while TrashSlot's saved spot equals the one recorded). With no valid entry (state from before 0.55.1, or the
+  file changed outside), a spot a whole number of 9 px steps from this screen's flush spot or default (both axes, at
+  most 16 steps) counts as the flush spot of another size, anything else as a drag. Anchors other than 0.5 are left alone.
+  Test 2026-12-15 (hidden game, real pack, throwaway probe mod measuring the slot against the last hotbar slot's
+  corner): 0.55.0 sat 7 to 43 px too high or 29 px too low on Racks, 25 px high on a 6-row hut inventory, 17 px on vanilla
+  chests and double chests after smaller menus, 45 px high on a tall AE2 terminal; 0.55.1 flush on every size of every
+  family above (Racks 3-8 rows, 11 and 14 columns, double), stale states repaired at the first open both ways, a drag kept
+  its offset on other sizes and after a restart, trash and undo unchanged.
   Test 2026-11-11: a throwaway proof step placed and right-clicked every block with a block entity (5,854 jobs,
   click 4 ticks after placing, or SecurityCraft / Ad Astra / Sophisticated Storage kick the client), plus item,
   entity and inventory screens: 184 screen ids; 32 moved (all checked on screenshots), 11 hidden, toggle held on all.
