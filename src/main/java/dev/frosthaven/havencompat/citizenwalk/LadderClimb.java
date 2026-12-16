@@ -1,6 +1,7 @@
 package dev.frosthaven.havencompat.citizenwalk;
 
 import com.minecolonies.core.entity.pathfinding.PathPointExtended;
+import com.minecolonies.core.entity.pathfinding.PathfindingUtils;
 import dev.frosthaven.havencompat.Log;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,8 +22,19 @@ import net.minecraft.world.level.pathfinder.Path;
  * and `followThePath` skips a DOWN node as soon as the citizen is below it (a rule meant for the way down). So the
  * citizen left the column a block too low, fell, planned again and climbed again: a 16 tick loop (a builder on his own
  * scaffold).</li>
+ * <li>A stale check after its own step: when it counts a ladder node as reached on the way up, it moves on and then
+ * compares the new next node with the node after the old one (read before the move: the same node), takes it for the
+ * top of the climb and hands the citizen to walking for that tick. Walking aims at the node's center 1 cm away; when the
+ * move control takes that aim (it skips new aims while it jumps, up to 20 ticks), the citizen turns 90 degrees along the
+ * wall, its jump then holds that turn for 20 ticks, and with no push into the ladder it stops climbing and drifts
+ * sideways. Under a ring of top slabs (a mine shaft's levels, every 4 blocks) its head caught the slab beside the
+ * ladder: 7 to 16 s in place while it drifted back at 0.002 block a tick (colony 3's mine, 2026-12-16).</li>
+ * <li>A path planned in mid-climb (a citizen's walk asks again every few seconds): the path job's first node lacks the
+ * start node's ladder flag, so the first tick of the new path went to walking with the same turn.</li>
  * </ul>
- * Now a citizen above the next ladder node on the way up passes it. In a scaffold column (any climbable but a ladder
+ * Now a citizen above the next ladder node on the way up passes it, and within 0.1 below it too when the node after it is
+ * a ladder node (MineColonies' own step, taken before its stale check), and a path planned in mid-climb on the way up
+ * starts with a ladder node. In a scaffold column (any climbable but a ladder
  * block: on a ladder, walking off into the block beside the exit pushes the climber up, so MineColonies' hand-over works
  * there) a top node reached from below takes the facing of the climbable below it, and the lift goes on until the
  * citizen is level with it (then MineColonies' own steps take over).
@@ -39,6 +51,7 @@ public final class LadderClimb {
     /** OWN: MineColonies' own ladder steps go on (maybe one node further); CLIMB: lift the citizen to the next node */
     public static Step before(Path path, Mob mob) {
         if (path == null || path.isDone()) return Step.OWN;
+        startOnLadder(path, mob);
         int i = path.getNextNodeIndex();
         if (i < 1 || i >= path.getNodeCount()) return Step.OWN;
         topFacing(path, i, mob);
@@ -48,11 +61,13 @@ public final class LadderClimb {
         if (Math.abs(mob.getX() - (next.x + 0.5)) >= 0.5 || Math.abs(mob.getZ() - (next.z + 0.5)) >= 0.5) return Step.OWN;
         double y = mob.getY();
         Node after = i + 1 < path.getNodeCount() ? path.getNode(i + 1) : null;
-        if (after != null && y > next.y + NEAR && y < next.y + 2.0) {
+        // a ladder node after the next one: MineColonies' own advance (within NEAR) is done here, before its stale check
+        double past = after instanceof PathPointExtended a && a.isOnLadder() ? -NEAR : NEAR;
+        if (after != null && y > next.y + past && y < next.y + 2.0) {
             path.setNextNodeIndex(i + 1);
-            LOG.once("past", "a climber stood {} above its next ladder node {} {} {}; it now counts as passed",
+            LOG.once(y > next.y + NEAR ? "past" : "reached", "a climber stood {} above its next ladder node {} {} {}; it now counts as passed",
                 String.format("%.2f", y - next.y), next.x, next.y, next.z);
-            return Step.OWN;
+            return before(path, mob); // the new next node too (a path planned a node low)
         }
         if (after != null && after.y == next.y && y < next.y && !onLadderBlock(next, mob)) {
             LOG.once("top", "a climber {} below the top ladder node {} {} {} climbs on to it (was handed to walking there)",
@@ -60,6 +75,21 @@ public final class LadderClimb {
             return Step.CLIMB;
         }
         return Step.OWN;
+    }
+
+    /** a path planned in mid-climb on the way up: MineColonies' path job (`finalizePath`) makes the first node without the
+     *  start node's ladder flag, so handleLadders hands its first tick to walking; it gets the flag and facing that
+     *  MineColonies gives every other ladder node (the way down stays MineColonies' own) */
+    private static void startOnLadder(Path path, Mob mob) {
+        if (path.getNextNodeIndex() != 0 || path.getNodeCount() < 2 || mob.onGround() || !mob.onClimbable()) return;
+        if (!(path.getNode(0) instanceof PathPointExtended start) || start.isOnLadder()) return;
+        if (!(path.getNode(1) instanceof PathPointExtended n) || !n.isOnLadder() || n.x != start.x || n.z != start.z || n.y <= start.y) return;
+        BlockPos at = mob.blockPosition();
+        if (at.getX() != start.x || at.getZ() != start.z) return;
+        start.setOnLadder(true);
+        PathfindingUtils.setLadderFacing(mob.level(), new BlockPos(start.x, start.y, start.z), start);
+        LOG.once("start", "a path planned on a ladder at {} {} {} starts as a ladder node (was handed to walking for a tick)",
+            start.x, start.y, start.z);
     }
 
     /** a real ladder: walking off it into the block beside the exit climbs on (a pushed ladder climber rises), so

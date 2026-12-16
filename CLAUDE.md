@@ -1420,9 +1420,9 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   A builder idle at his hut (BUILDING_STEP or IDLE, progress frozen, no requests): check sickness and hunger
   (`getCitizenDiseaseHandler().isSick()`, saturation, citizen AI state) before you call it a stall. Without a hospital,
   MineColonies keeps a sick citizen off work until it holds the cure items. Test colonies need a hospital, or sickness off.
-- Citizens hopping in place (`citizenwalk/`, server, `minecolonies`; 0.55.2, 2026-12-16; every MineColonies walker on
+- Citizens hopping in place (`citizenwalk/`, server, `minecolonies`; 0.55.2 and 0.55.3, 2026-12-16; every MineColonies walker on
   `MinecoloniesAdvancedPathNavigate`: citizens, guards, visitors, raiders, drekki-rancher's `ColonyNavigation`). Players saw
-  citizens "rubber banding in place". Three faults of MineColonies 1.1.1368, measured headless (plain MineColonies):
+  citizens "rubber banding in place". Four faults of MineColonies 1.1.1368, measured headless (plain MineColonies):
   - A, a jump too high in the path (`StepHeight` + `mixin/PathStepMixin`): `AbstractPathJob.handleTargetNotPassable`
     refuses a jump of 1.3 blocks or more, but a legal jump makes a corner node one block above its node, and the corner
     explores all four sides at its own height; `getGroundHeight` takes any side whose floor is at that height with no
@@ -1443,6 +1443,24 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   - C, past a node (same class): the lift aims one block above the next node and counts it reached only within 0.1 block,
     so a fast tick or a scaffold top left the climber standing a block above the node it still wanted: a 4 tick bob of 0.12
     block. Now a climber above the next ladder node on the way up passes it. Log `[citizen ladders]` once per kind.
+  - D, a ladder climb handed to walking for one tick (same class, 0.55.3): colony 3's mine shaft (ladder at 3753,-1918;
+    a ring of top slabs around the 1x1 ladder hole every 4 blocks, y 4k+3) held climbers 7 to 16 s at y 4k+1.7 (head
+    under the slab). Two sources in 1.1.1368: `handleLadders` counts a ladder node reached (within 0.1) on the way up,
+    moves on, then compares the new next node with `afterNext` read before the move (the same node), takes it for the
+    top and returns false; and `AbstractPathJob.finalizePath` makes the first node of a path without the start node's
+    ladder flag, so a path planned in mid-climb (the walk asks again every few seconds) starts with a walking tick. That
+    tick aims at the node's center 1 cm away; when `MovementHandler` takes the aim (it skips new aims while jumping, up
+    to 20 ticks), the citizen turns 90 degrees along the wall, the jump holds the turn, no push into the ladder means no
+    climb, it drifts sideways and its head catches the slab beside the hole; it drifted back at 0.002 block a tick (air
+    control). Now `LadderClimb` takes MineColonies' own step before its check (repeated while the climber is at the new
+    node too) and gives an up path's first node the ladder flag and facing when the citizen is on that climbable in
+    mid-air. The way down is unchanged (MineColonies' own). Log "reached" / "start".
+    Measured (rig `mine` test: the live shaft's blocks from r.7.-4.mca, `rubber_mine.txt`, 8 citizens at speeds 0.2 to
+    0.384 up to the gate and down, 24,000 ticks): stops over 4 s on the ladder 118 without the jar, 117 and 132 with
+    0.55.2 (0.55.2 neither caused nor lengthened it), 1 with 0.55.3 (on the way down); mean climb 1,666 to 2,582 ticks
+    without the jar, 893 average with 0.55.3 (850 to 918 by speed); climbs that did not end in 4,000 ticks 8 / 7 -> 0;
+    descents unchanged. Scaffold/ladder sites, tower, towerA, tree and drekki `-PcolonyTests` (125 of 125) unchanged;
+    ladder10 from1 at 0.2 and 0.25 became faster (425 -> 265, 360 -> 240 ticks): its "chaos" was this fault.
   - Net (`HopWatch` / `HopWindow`, tick HEAD in `CitizenNavMixin`, `mixin/StuckStepAccessor`): a walker that goes up and
     down 0.1 to 1.7 blocks within 1 block across for 60 ticks (30 with vertical motion, 3 takeoffs) without coming 0.5
     nearer to its path's end plans again (`recalc`; its AI walks again from where it stands); a second hop at the same
@@ -1462,10 +1480,11 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   drekki-rancher `-PcolonyTests`: 125 of 125 with and without this jar.
   The rig's tests share one world: give each test its own height band and delete `run/world` before a run (towerA once
   stood in the tower test's leftover blocks; colonies from older runs failed citizen spawns).
-  After a MineColonies update: `AbstractPathJob.getGroundHeight` / `exploreInDirection` / `updateNode`, and
+  After a MineColonies update: `AbstractPathJob.getGroundHeight` / `exploreInDirection` / `updateNode` / `finalizePath` (first node
+  without the ladder flag), and
   `MinecoloniesAdvancedPathNavigate.handleLadders` / `doLadderMovement` / `followThePath` (the DOWN rule) / `tick`,
   `PathingStuckHandler.tryUnstuck` and its `stuckLevel` / `delayToNextUnstuckAction` fields still exist (all require 1);
-  rerun the rig (RubberTests: scaffold sites, towerA, tree) with and without the jar; if MineColonies fixed a fault, drop
+  rerun the rig (RubberTests: scaffold sites, towerA, tree, mine) with and without the jar; if MineColonies fixed a fault, drop
   that part.
 - Iron's ring check once per frame (`spells/EquippedLookups` + `mixin/IronsEquippedMixin`, client, `irons_spellbooks` +
   `curios`; HEAD and RETURN of `CurioBaseItem.isEquippedBy(LivingEntity)`, require 0): Iron's Spellbooks 3.16.3's
