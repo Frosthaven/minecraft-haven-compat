@@ -46,14 +46,20 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   in two client levels is normal during a crossing). Left as vanilla: the local player, the vehicle it rides, the same
   id. Log: `[duplicate entity]` per UUID once in 30 s, both ids, both places, the old copy's ticks in this game.
   `entities/DuplicateRule` + `DuplicateRuleTest`: the rule. Rig test: probe `Stale` (`droprm` drops one remove packet,
-  `sdiscard` / `respawn` re-add on the server with a new id).
+  `sdiscard` / `respawn` re-add on the server with a new id). Hidden single-player rig, 2026-12-16, shaders on: 0.55.4 kept
+  the old copy drawn and frozen for the whole watch (65 s, 0 moving ticks, also 3 m away, on a slab, after walking) and the
+  new copy hidden; 0.55.5 removed the old copy, the new one drawn, moving and under the crosshair (citizens and a drekki).
+  No heal line for healthy entities through portal crossings on foot, on a horse, riding a drekki, a seated villager on a
+  bearing contraption, and a rejoin; frame time the same (60 Hz cap).
 - Mounts through portals (0.55.5, `portals/VehicleCrossing` + `mixin/VehicleCrossingMixin` on Immersive Portals'
   `ServerTeleportationManager.teleportVehicleAcrossDimensions` HEAD, server, `immersive_portals_core`; accessors
   `ChunkMapEntitiesAccess`, `TrackedEntityAccess`): Immersive Portals drops a carried vehicle's tracker with no remove
   packet (its `ChunkMap` unload hook skips the broadcast while it teleports the entity); the rider's game moves its own
   copy, every other watcher kept a frozen copy on the near side. Now each watcher but the rider and players on that
   vehicle gets vanilla's `removePlayer` first. One of the ways to the duplicate above; the drekki case is not proven to
-  be this one. `[vehicle crossing]` once per crossing that had watchers.
+  be this one. `[vehicle crossing]` once per crossing that had watchers. Rig, 2026-12-16 (Immersive Portals' vehicle
+  teleport called on an unridden drekki, the player watching): 0.55.4 kept the drekki drawn and frozen in the old level;
+  0.55.5 logged the line and the old level held no copy. A rider keeps its mount both ways (no line for the rider).
 - Leaks at a rejoin (`leaks/LevelUnloads` + `mixin/IpLevelUnloadMixin` on `ClientWorldLoader.cleanUp` and
   `disposeDimensionDynamically`: LevelEvent.Unload for Immersive Portals' other client levels; `leaks/NtglPlayers`:
   NTGL's `lastSelectedSlots`; `colorwheel/ColorwheelWarm.worldLeft`: Flywheel's resetAll at a logout). Check: join, leave
