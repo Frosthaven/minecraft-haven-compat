@@ -37,6 +37,23 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   display fails Immersive Portals' depth blit and it falls back to the compatibility renderer (no portal in portal);
   `-Dhaven_compat.assumeNoCopyImage=true` in the instance's JVM arguments keeps the normal renderer. Scene: a nether
   portal, a second one lit 10 blocks behind its nether side; no "Creating pipeline" line after the join.
+- Duplicate entity copies (0.55.5, `entities/DuplicateEntity` + `mixin/DuplicateEntityMixin` on `ClientLevel.addEntity` HEAD,
+  client, vanilla): a spawn packet whose UUID this client level already holds under another entity id removes the old
+  copy first (`setRemoved` + `onClientRemoval`, as vanilla's `removeEntity`), so the server's newest add wins. Vanilla
+  keeps the old copy (drawn, frozen, gets no packets) and puts the new one only in its terrain section (ticked, not
+  drawn, its packets dropped: "Duplicate entity UUID", then "missing entity for data tracking"). Shane's game,
+  2026-11-27/28: 402 lines for the L&S conductor drekki in the Nether level. Same level only (Immersive Portals: one UUID
+  in two client levels is normal during a crossing). Left as vanilla: the local player, the vehicle it rides, the same
+  id. Log: `[duplicate entity]` per UUID once in 30 s, both ids, both places, the old copy's ticks in this game.
+  `entities/DuplicateRule` + `DuplicateRuleTest`: the rule. Rig test: probe `Stale` (`droprm` drops one remove packet,
+  `sdiscard` / `respawn` re-add on the server with a new id).
+- Mounts through portals (0.55.5, `portals/VehicleCrossing` + `mixin/VehicleCrossingMixin` on Immersive Portals'
+  `ServerTeleportationManager.teleportVehicleAcrossDimensions` HEAD, server, `immersive_portals_core`; accessors
+  `ChunkMapEntitiesAccess`, `TrackedEntityAccess`): Immersive Portals drops a carried vehicle's tracker with no remove
+  packet (its `ChunkMap` unload hook skips the broadcast while it teleports the entity); the rider's game moves its own
+  copy, every other watcher kept a frozen copy on the near side. Now each watcher but the rider and players on that
+  vehicle gets vanilla's `removePlayer` first. One of the ways to the duplicate above; the drekki case is not proven to
+  be this one. `[vehicle crossing]` once per crossing that had watchers.
 - Leaks at a rejoin (`leaks/LevelUnloads` + `mixin/IpLevelUnloadMixin` on `ClientWorldLoader.cleanUp` and
   `disposeDimensionDynamically`: LevelEvent.Unload for Immersive Portals' other client levels; `leaks/NtglPlayers`:
   NTGL's `lastSelectedSlots`; `colorwheel/ColorwheelWarm.worldLeft`: Flywheel's resetAll at a logout). Check: join, leave

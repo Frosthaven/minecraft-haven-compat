@@ -63,7 +63,10 @@
     "GateBuildStandAccessor",
     "PathStepMixin",
     "CitizenNavMixin",
-    "StuckStepAccessor"
+    "StuckStepAccessor",
+    "ChunkMapEntitiesAccess",
+    "TrackedEntityAccess",
+    "VehicleCrossingMixin"
   ],
   "client": [
     "FarSoundsMixin",
@@ -168,7 +171,8 @@
     "PortalStagnateMessageMixin",
     "GuardEndermenWindowMixin",
     "GuardEndermenRowMixin",
-    "ColonyEventRowMixin"
+    "ColonyEventRowMixin",
+    "DuplicateEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

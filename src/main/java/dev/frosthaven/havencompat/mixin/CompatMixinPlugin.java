@@ -37,6 +37,10 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
             Map.entry("PrewarmScreenMixin", List.of("iris")),
             Map.entry("ConnectAfterCompileMixin", List.of("iris")),
             Map.entry("LatePassengersMixin", List.of()),
+            Map.entry("DuplicateEntityMixin", List.of()),   // vanilla only
+            Map.entry("ChunkMapEntitiesAccess", List.of()),
+            Map.entry("TrackedEntityAccess", List.of()),
+            Map.entry("VehicleCrossingMixin", List.of("immersive_portals_core")),
             Map.entry("PortalEyeMixin", List.of("immersive_portals_core", "create")),
             Map.entry("SeatDrawMixin", List.of("create")),
             Map.entry("RiderViewMixin", List.of("create")),
