@@ -60,7 +60,10 @@
     "BuilderResourcesMixin",
     "BuilderStageMixin",
     "GateBuildWalkMixin",
-    "GateBuildStandAccessor"
+    "GateBuildStandAccessor",
+    "PathStepMixin",
+    "CitizenNavMixin",
+    "StuckStepAccessor"
   ],
   "client": [
     "FarSoundsMixin",

@@ -1420,6 +1420,53 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   A builder idle at his hut (BUILDING_STEP or IDLE, progress frozen, no requests): check sickness and hunger
   (`getCitizenDiseaseHandler().isSick()`, saturation, citizen AI state) before you call it a stall. Without a hospital,
   MineColonies keeps a sick citizen off work until it holds the cure items. Test colonies need a hospital, or sickness off.
+- Citizens hopping in place (`citizenwalk/`, server, `minecolonies`; 0.55.2, 2026-12-16; every MineColonies walker on
+  `MinecoloniesAdvancedPathNavigate`: citizens, guards, visitors, raiders, drekki-rancher's `ColonyNavigation`). Players saw
+  citizens "rubber banding in place". Three faults of MineColonies 1.1.1368, measured headless (plain MineColonies):
+  - A, a jump too high in the path (`StepHeight` + `mixin/PathStepMixin`): `AbstractPathJob.handleTargetNotPassable`
+    refuses a jump of 1.3 blocks or more, but a legal jump makes a corner node one block above its node, and the corner
+    explores all four sides at its own height; `getGroundHeight` takes any side whose floor is at that height with no
+    jump check (the corner's own floor is air). The same happens when `exploreInDirection` gives a known node the corner
+    as its new parent (`updateNode`). Both routes were seen (log `[citizen steps]` "new node" / "new parent"). The live guard
+    tower: (3781,75,-1951) on a bottom slab (74.5) to (3782,76,-1951) on a top slab (76.0), 1.5 blocks against a jump of
+    1.25; the guard jumped against it for good. Now a side move from such a corner is measured from the floor of the node
+    under the corner, with MineColonies' limit and stair exception (`@ModifyReturnValue` on `getGroundHeight`,
+    `@WrapWithCondition` on the `updateNode` call: no callback objects in the path job).
+  - B, the top of a climb (`LadderClimb` + `mixin/CitizenNavMixin`, HEAD of `handleLadders`): the last ladder or scaffold
+    node keeps the default facing DOWN (the path sets a facing only where the next node is higher), `handleLadders` hands a
+    next node level with the one after it to walking, and `followThePath` skips a DOWN node as soon as the citizen is below
+    it (a rule for the way down). So a climber left the column a block low, fell, planned again: a 16 tick loop (a builder
+    on his own scaffold). Now, in a scaffold column (any climbable but a `LadderBlock`: a ladder climber that walks off
+    into the block beside the exit is pushed up, so MineColonies' hand-over works there), such a top node takes the facing
+    of the climbable below it (also the node after the next one: `handleLadders` can move on to it in the same tick) and
+    the lift goes on until the citizen is level with it. A lift to 0.1 below the top let it slide back down the scaffold.
+  - C, past a node (same class): the lift aims one block above the next node and counts it reached only within 0.1 block,
+    so a fast tick or a scaffold top left the climber standing a block above the node it still wanted: a 4 tick bob of 0.12
+    block. Now a climber above the next ladder node on the way up passes it. Log `[citizen ladders]` once per kind.
+  - Net (`HopWatch` / `HopWindow`, tick HEAD in `CitizenNavMixin`, `mixin/StuckStepAccessor`): a walker that goes up and
+    down 0.1 to 1.7 blocks within 1 block across for 60 ticks (30 with vertical motion, 3 takeoffs) without coming 0.5
+    nearer to its path's end plans again (`recalc`; its AI walks again from where it stands); a second hop at the same
+    place within 60 s starts the `PathingStuckHandler`'s next step at once (stuck level at least 1: its move-away walk,
+    then its own later steps). 3 s: a step a walker can take takes one or two jumps (12 ticks each); MineColonies' own
+    handler needed 40 to 150 s here. Not in water or lava, not riding. Log `[citizen hops]` once per act.
+  Measured (rig: a throwaway drekki-rancher copy with GameTests, `RubberTests`, run/mods = MineColonies and its libraries
+  + this jar; speeds 0.2, 0.25, 0.3, 0.384): 48 scaffold/ladder sites 33 -> 40 done (the other 8 are scaff5, whose target
+  cannot be reached); the live tower's blocks, 24 walkers, every second walk to the guard's three stuck targets
+  (30,000 ticks): 12 to 21 hops longer than 4 s (11 of 15 at the 150 s test cap, all at (3781,75,-1951) -> (3782,76,-1951))
+  -> 0, and the net never fired there; 5,700 random walks over 60,000 ticks: 0 hops before and after, the same walks
+  take the same time (mean per speed within 2 ticks; a second run without the jar differs as much); a tree grown into a
+  planned step (sapling + logs or one log, 16 walkers): 545 to 622 ticks after the tree (MineColonies' stuck handler
+  teleports them) -> 105 to 186. Path job time over 1,500 tower paths: mean 179 to 188 us a path with 0.55.1, 184 to
+  196 us with 0.55.2 (about +2 %, the ranges overlap). Ladder sites ladder10 from1 change by chaos (0.2: 510 -> 425 ticks,
+  0.25: 315 -> 360): MineColonies' own ladder climb drifts off the wall and falls; the fall comes at another tick.
+  drekki-rancher `-PcolonyTests`: 125 of 125 with and without this jar.
+  The rig's tests share one world: give each test its own height band and delete `run/world` before a run (towerA once
+  stood in the tower test's leftover blocks; colonies from older runs failed citizen spawns).
+  After a MineColonies update: `AbstractPathJob.getGroundHeight` / `exploreInDirection` / `updateNode`, and
+  `MinecoloniesAdvancedPathNavigate.handleLadders` / `doLadderMovement` / `followThePath` (the DOWN rule) / `tick`,
+  `PathingStuckHandler.tryUnstuck` and its `stuckLevel` / `delayToNextUnstuckAction` fields still exist (all require 1);
+  rerun the rig (RubberTests: scaffold sites, towerA, tree) with and without the jar; if MineColonies fixed a fault, drop
+  that part.
 - Iron's ring check once per frame (`spells/EquippedLookups` + `mixin/IronsEquippedMixin`, client, `irons_spellbooks` +
   `curios`; HEAD and RETURN of `CurioBaseItem.isEquippedBy(LivingEntity)`, require 0): Iron's Spellbooks 3.16.3's
   `EntityMixin` asks on every `Entity.isInvisibleTo(player)` whether the viewer wears the Ring of Visibility; JourneyMap's
