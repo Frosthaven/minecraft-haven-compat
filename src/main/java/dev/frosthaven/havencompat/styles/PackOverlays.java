@@ -4,11 +4,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.ldtteam.structurize.storage.StructurePackMeta;
 import com.ldtteam.structurize.storage.StructurePacks;
+import cpw.mods.niofs.union.UnionFileSystem;
+import cpw.mods.niofs.union.UnionFileSystemProvider;
 import dev.frosthaven.havencompat.Log;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.UncheckedIOException;
-import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.spi.FileSystemProvider;
@@ -31,6 +31,12 @@ import net.neoforged.fml.ModList;
  * Layout in this jar: blueprints/haven_compat/overlays/&lt;any folder&gt;/haven-overlay.json ({"pack": "&lt;pack name&gt;"})
  * and the blueprint folders. Structurize itself never registers "overlays" (no pack.json). Our blueprint file names
  * start with "haven"; {@link #isOurs} tells the Build Tool's hover which ones are ours.
+ *
+ * The union is built with UnionFileSystem's constructor, never with the provider's newFileSystem: that inserts into the
+ * provider's shared HashMap, which every class load in every mod reads without a lock (getFileSystem). An insert that
+ * resizes the table while another thread loads a class makes that load miss its jar's file system
+ * (FileSystemNotFoundException, a start-up crash; 0.50.0 to 0.55.3). Our unions are in no shared map, so a
+ * union:/ URI of an overlay path does not resolve back to a Path; nothing in Structurize, MineColonies or BlockUI does that.
  */
 public final class PackOverlays {
     private PackOverlays() {}
@@ -93,9 +99,22 @@ public final class PackOverlays {
         return overlays;
     }
 
-    private static FileSystemProvider union() {
-        for (FileSystemProvider p : FileSystemProvider.installedProviders()) if (p.getScheme().equals("union")) return p;
+    private static UnionFileSystemProvider provider() {
+        for (FileSystemProvider p : FileSystemProvider.installedProviders())
+            if (p instanceof UnionFileSystemProvider u) return u;
         throw new IllegalStateException("no union file system provider");
+    }
+
+    /**
+     * The pack's own folder with ours on top (the last base wins on the same path; listings merged), as the provider's
+     * newFileSystem(path, {"additional": [ours]}) makes it (absolute, normalized bases; null filter) but not registered
+     * with the provider. The key
+     * only names the URIs; provider keys always end in "#&lt;number&gt;", so ours never equals one.
+     */
+    private static Path union(UnionFileSystemProvider provider, String packName, Path element, Path ours) {
+        String key = "/haven_compat/overlay/" + packName.replaceAll("[^A-Za-z0-9_.-]", "_");
+        Path base = element.toAbsolutePath().normalize(), top = ours.toAbsolutePath().normalize();
+        return new UnionFileSystem(provider, null, key, base, top).getPath("/");
     }
 
     /** After Structurize registered a pack at element: when an overlay names it, register it again on the union. */
@@ -108,15 +127,7 @@ public final class PackOverlays {
             if (ours == null) return;
             StructurePackMeta up = StructurePacks.getStructurePack(name);
             if (up == null || !up.getPath().toUri().equals(element.toUri())) return;  // not registered (missing mods, format)
-            Path packRoot = UNIONS.computeIfAbsent(element.toUri().toString(), k -> {
-                try {
-                    // the pack's own folder with ours on top (the last base wins on the same path); listings merged
-                    FileSystem fs = union().newFileSystem(element, Map.of("additional", List.of(ours)));
-                    return fs.getPath("/");
-                } catch (IOException x) {
-                    throw new UncheckedIOException(x);
-                }
-            });
+            Path packRoot = UNIONS.computeIfAbsent(element.toUri().toString(), k -> union(provider(), name, element, ours));
             MERGING.set(true);
             try {
                 StructurePacks.discoverPackAtPath(packRoot, up.isImmutable(), modList, clientPack, owner);

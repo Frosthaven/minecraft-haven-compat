@@ -1219,7 +1219,14 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   Structurize's `StructurePacks.discoverPackAtPath` registers a pack an overlay names, it registers it again on a
   read-only union file system: the upstream folder (in its own jar) with ours on top (ours win on the same path); the
   pack.json, name and version stay theirs, so client and server agree. Nothing is copied to disk. `[style overlays]` logs
-  one line per merged pack with the count of our blueprints. Our file names start with `haven`; the Build Tool's hover
+  one line per merged pack with the count of our blueprints. The union is made with `new UnionFileSystem(provider, null,
+  key, element, ours)` (key `/haven_compat/overlay/<pack name>`), NEVER with the provider's `newFileSystem`: that puts it
+  in securejarhandler's shared `HashMap`, which every class load reads without a lock (`getFileSystem`), and an insert
+  that resized the map while another thread loaded a class crashed the start (`FileSystemNotFoundException` in
+  `ModuleClassLoader.getClassBytes`, then "Mod with id iris not found"; 0.50.0 to 0.55.3, about every second client
+  start; fixed 0.55.4). So a `union:/haven_compat/overlay/...` URI does not turn back into a Path (`Path.of(uri)`): no code
+  in Structurize 1.0.832, MineColonies 1.1.1368, BlockUI or Drekki Rancher does that (bytecode scan, 2026-12-16); check
+  again after a Structurize update. Never add a `newFileSystem` call after start-up anywhere in this mod. Our file names start with `haven`; the Build Tool's hover
   on such a blueprint (`WindowExtendedBuildTool.handleBlueprint`, the `Tooltip.setText(List)` calls, `@Local` the first
   blueprint) gets the gold line "Haven addition" (`haven_compat.styles.haven_addition`). The mods.toml orders haven-compat
   AFTER structurize, minecolonies, stylecolonies, byzantine and direcolonies so their packs register first.
