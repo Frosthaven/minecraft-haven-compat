@@ -38,6 +38,7 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
             Map.entry("ConnectAfterCompileMixin", List.of("iris")),
             Map.entry("LatePassengersMixin", List.of()),
             Map.entry("DuplicateEntityMixin", List.of()),   // vanilla only
+            Map.entry("SectionRemoveMixin", List.of()),   // vanilla only
             Map.entry("ChunkMapEntitiesAccess", List.of()),
             Map.entry("TrackedEntityAccess", List.of()),
             Map.entry("VehicleCrossingMixin", List.of("immersive_portals_core")),

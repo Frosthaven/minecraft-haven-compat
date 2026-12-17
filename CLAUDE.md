@@ -51,6 +51,23 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   new copy hidden; 0.55.5 removed the old copy, the new one drawn, moving and under the crosshair (citizens and a drekki).
   No heal line for healthy entities through portal crossings on foot, on a horse, riding a drekki, a seated villager on a
   bearing contraption, and a rejoin; frame time the same (60 Hz cap).
+- Entity sections remove by identity (0.55.6, `entities/SectionRemove` + `mixin/SectionRemoveMixin` wrapping
+  `List.remove(Object)` in `ClassInstanceMultiMap.remove`, both sides, vanilla; `SectionRemoveTest`): vanilla's entity
+  section drops the first element *equal* to the leaving entity. MineColonies' `EntityCitizen.equals` compares colony id
+  and citizen id; a client citizen has 0/0 from its spawn packet until its data arrives, and an old and a new copy of one
+  citizen stay equal. So a citizen walking out of a section removed another citizen from it: the walker stayed listed
+  in its old section too (also after it was removed from the level), the other was listed nowhere ("Entity ... wasn't
+  found in section" in the log; HiddenSpikeTrap's log had 3). Chunk ticking changes go by those lists: when the old
+  chunk unloaded, `stopTicking` called `onTickingEnd` for the walker (or a removed copy, and `EntityTickList.remove` is
+  by id) and took the citizen off the tick list while it stood in a loaded chunk elsewhere: drawn in its last step,
+  sliding back and forth with the partial tick, legs never moving on (the "jittering colonist" video, 2026-12-16), until
+  the old chunk loaded again. The unlisted citizen missing a later `startTicking` is a second effect, read in code only.
+  Only `EntitySection` uses `ClassInstanceMultiMap`; vanilla entities do not override
+  `equals`, so nothing changes for them. Rig (copy of HiddenSpikeTrap's colony, dedicated server, 20 tps, 2026-12-16):
+  forced order (two citizens of one section made equal, the server moves one 4 or 9 chunks, the player walks away
+  until the old chunk unloads) froze the moved citizen 4 of 4 times without the fix (healed when the old chunk loaded
+  again), 0 of 5 with it; s18's natural 19-minute plan went from 24 wrong removals, 6 tick list mix-ups and 2 "wasn't
+  found" lines to 0, 0 and 0.
 - Mounts through portals (0.55.5, `portals/VehicleCrossing` + `mixin/VehicleCrossingMixin` on Immersive Portals'
   `ServerTeleportationManager.teleportVehicleAcrossDimensions` HEAD, server, `immersive_portals_core`; accessors
   `ChunkMapEntitiesAccess`, `TrackedEntityAccess`): Immersive Portals drops a carried vehicle's tracker with no remove
