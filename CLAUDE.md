@@ -662,6 +662,12 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   `getIrisConfig().setShaderPackName/setShadersEnabled/save`, `reload`). `ShaderOptions`: at mod construction (before Iris
   loads its pack), `shaderOptions.<macos|default>.<pack>.<KEY>` written into `shaderpacks/<pack>.txt` (java.util.Properties);
   `OptionChoice.decide(have, before, want)` (pure, unit tested): unset or still ours -> write, the player's -> stays.
+- Default Options 21.1.8 applies `defaultResourcePacks` (`config/defaultoptions-common.toml`) on a first launch when NeoForge
+  reloads Options at the end of mod loading: `setSelected` with only that list, then `updateResourcePacks` (a second full
+  resource reload on the title screen). It dropped every pack `PackList` had enabled, and their `seen` marks kept them off
+  for good (found 2026-12-19 with a stack probe on a fresh install). The pack now ships an empty list (checked there).
+  0.55.7 `PackList.repair` (once, state `packRepair`): 3 or more listed packs installed and seen, none selected: their
+  marks are removed and `enable` turns them on, `[pack defaults] every listed resource pack was off`.
 - `jade/JadeNotch`: macOS only (`os.name`, or `-Dhaven_compat.assumeMac=true`): first client tick, reads `jade`
   (`packValue`, `macos`, `force`), `jade/NotchMove.shouldMove` (pure, unit tested) decides, Jade's API by reflection through its
   interfaces (`IWailaConfig.get().getOverlay()`, `IWailaConfig$IConfigOverlay.get/setOverlayPosY`, `Jade.CONFIG` a

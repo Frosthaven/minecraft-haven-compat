@@ -64,6 +64,12 @@ public final class LoadDefaults {
             List<String> selected = new ArrayList<>(repository.getSelectedIds());   // bottom (lowest priority) first
             boolean packs = false;
             if (spec.has("resourcePacks")) {
+                if (!state.root().has("packRepair")) {   // once per install
+                    state.root().addProperty("packRepair", true);
+                    if (PackList.repair(selected, repository.getAvailableIds(), spec.getAsJsonArray("resourcePacks"), state.object("seen"))) {
+                        LOG.once("repair", "every listed resource pack was off (Default Options' first-run list replaced the selection): turned on again");
+                    }
+                }
                 for (String what : PackList.enable(selected, repository.getAvailableIds(), spec.getAsJsonArray("resourcePacks"), state.object("seen"))) {
                     LOG.once("enabled:" + what, "enabled {}", what);
                     packs = true;

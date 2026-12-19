@@ -40,4 +40,29 @@ public final class PackList {
         }
         return enabled;
     }
+
+    /**
+     * Default Options 21.1.8 replaced the whole selection with its own first-run list on a first launch, after
+     * {@link #enable} had marked the listed packs as seen: they were off for good (every new install until 2026-12-19).
+     * That state is: at least 3 listed packs installed and seen, none of them selected. Their {@code seen} marks are then
+     * removed, so {@link #enable} turns them on again. Returns whether it did. The caller runs it once per install.
+     */
+    public static boolean repair(List<String> selected, Collection<String> available, JsonArray list, JsonObject seen) {
+        List<String> off = new ArrayList<>();
+        for (JsonElement el : list) {
+            String id = el.getAsJsonObject().get("id").getAsString();
+            if (!available.contains(id)) {
+                continue;
+            }
+            if (selected.contains(id) || !seen.has(id) || !seen.get(id).getAsBoolean()) {
+                return false;   // one is on, or was never seen: not that state
+            }
+            off.add(id);
+        }
+        if (off.size() < 3) {
+            return false;
+        }
+        off.forEach(seen::remove);
+        return true;
+    }
 }

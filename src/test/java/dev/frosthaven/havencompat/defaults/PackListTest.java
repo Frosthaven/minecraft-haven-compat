@@ -38,4 +38,22 @@ class PackListTest {
         PackList.enable(selected, List.of("vanilla", "fa", "ext"), LIST, seen);   // removed: seen as absent
         assertEquals(List.of("wires"), PackList.enable(selected, List.of("vanilla", "fa", "ext", "wires"), LIST, seen));
     }
+
+    @Test
+    void everyListedPackOffAfterAFirstLaunchIsTurnedOnAgain() {
+        List<String> selected = new ArrayList<>(List.of("vanilla", "ve"));
+        List<String> available = List.of("vanilla", "ve", "fa", "ext", "wires");
+        JsonObject seen = JsonParser.parseString("{\"fa\": true, \"ext\": true, \"wires\": true}").getAsJsonObject();
+        assertTrue(PackList.repair(selected, available, LIST, seen));
+        PackList.enable(selected, available, LIST, seen);
+        assertEquals(List.of("vanilla", "ve", "fa", "ext", "wires"), selected);
+    }
+
+    @Test
+    void aPlayerWhoTurnedSomePacksOffIsLeftAlone() {
+        List<String> selected = new ArrayList<>(List.of("vanilla", "fa"));
+        JsonObject seen = JsonParser.parseString("{\"fa\": true, \"ext\": true, \"wires\": true}").getAsJsonObject();
+        assertTrue(!PackList.repair(selected, List.of("vanilla", "fa", "ext", "wires"), LIST, seen));
+        assertTrue(PackList.enable(selected, List.of("vanilla", "fa", "ext", "wires"), LIST, seen).isEmpty());
+    }
 }
