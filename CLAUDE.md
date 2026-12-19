@@ -668,6 +668,7 @@ cannot apply logs it and leaves the game as it was, never a crash of its own.
   for good (found 2026-12-19 with a stack probe on a fresh install). The pack now ships an empty list (checked there).
   0.55.7 `PackList.repair` (once, state `packRepair`): 3 or more listed packs installed and seen, none selected: their
   marks are removed and `enable` turns them on, `[pack defaults] every listed resource pack was off`.
+  0.55.8: the repair also clears `ordered`, so the order rules run again (0.55.7 left FA+Player below FA+All_Extensions).
 - `jade/JadeNotch`: macOS only (`os.name`, or `-Dhaven_compat.assumeMac=true`): first client tick, reads `jade`
   (`packValue`, `macos`, `force`), `jade/NotchMove.shouldMove` (pure, unit tested) decides, Jade's API by reflection through its
   interfaces (`IWailaConfig.get().getOverlay()`, `IWailaConfig$IConfigOverlay.get/setOverlayPosY`, `Jade.CONFIG` a

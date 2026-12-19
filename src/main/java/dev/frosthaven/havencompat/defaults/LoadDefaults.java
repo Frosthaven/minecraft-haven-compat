@@ -67,6 +67,8 @@ public final class LoadDefaults {
                 if (!state.root().has("packRepair")) {   // once per install
                     state.root().addProperty("packRepair", true);
                     if (PackList.repair(selected, repository.getAvailableIds(), spec.getAsJsonArray("resourcePacks"), state.object("seen"))) {
+                        JsonObject ordered = state.object("ordered");   // the order rules run again: the packs come back in list order
+                        new ArrayList<>(ordered.keySet()).forEach(ordered::remove);
                         LOG.once("repair", "every listed resource pack was off (Default Options' first-run list replaced the selection): turned on again");
                     }
                 }
